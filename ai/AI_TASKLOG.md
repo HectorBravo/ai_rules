@@ -15,15 +15,15 @@
 - **Status**: <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span>
 - **Type**: <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span>
 - **Created**: 11-12-2026 12:56:00
-- **Last Updated**: 11-12-2026 17:53:00
-- **Time Spent**: 3h 15m
-- **Branch**: `feat/ai-rules-sync-scripts` — merged into `main` (merge `568a013`) and deleted after the merge, locally and on the remote
-- **Commit(s)**: [1652f37](https://github.com/HectorBravo/ai_rules/commit/1652f375d7b35445808ca3cfabc13a9dd14ec3cd) (log), [e136756](https://github.com/HectorBravo/ai_rules/commit/e1367567b690a623772f6a9bc67d464614120b8e) (code), merge [568a013](https://github.com/HectorBravo/ai_rules/commit/568a013f304810834383ce73f583f8c042f80710) on `main`; content alignment [02412b7](https://github.com/HectorBravo/ai_rules/commit/02412b73840c14f61c27bd4f59bb869f3fa55d77); root [494ca53](https://github.com/HectorBravo/ai_rules/commit/494ca53563a55fcd5e60da36a522ac5120539343) `ai_rules repo init`
+- **Last Updated**: 11-12-2026 18:08:00
+- **Time Spent**: 3h 20m
+- **Branch**: `feat/ai-rules-sync-scripts` — merged into `main` (merge `191ecf8`) and deleted after the merge, locally and on the remote
+- **Commit(s)**: [e3fc20f](https://github.com/HectorBravo/ai_rules/commit/e3fc20f5e804fc63b92c0c4c4567625d49c1d868) (log), [dd3959f](https://github.com/HectorBravo/ai_rules/commit/dd3959f03a4445e4fee9f6c46011a300a536ecbb) (code), merge [191ecf8](https://github.com/HectorBravo/ai_rules/commit/191ecf8bf6578b989278490cb1d608727381e1ad) on `main`; content alignment [a9bc991](https://github.com/HectorBravo/ai_rules/commit/a9bc991a33c7ccfcd2c8e276123604d2db1e5359); root [0793c40](https://github.com/HectorBravo/ai_rules/commit/0793c40e7d37050c643c4e36ff9840343ac09b63) `ai_rules repo init`
 - **Blockers**: none
 - **Findings & Notes**:
   - Delivered by this task: `rulesync.cfg`, `scripts/install.sh`, `scripts/backup.sh`, `scripts/install.bat`, `scripts/backup.bat`, `scripts/README.md`, `skills/rules_manager/SKILL.md`, `README.md`, `.gitattributes`, `.gitignore`, `vendored/.gitkeep`.
   - The repo's own content — `rules/*.md` and `skills/{cline_session_transfer,project_indexer,zenner_extract}` — is committed by the user; this task's tooling and docs are AI-authored. Both are now tracked on `main`.
-  - Rule/skill **frontmatter** (`name:`) must match the installed name, i.e. `<prefix>-<file or folder name>`: `hector-os_host`, `hector-zenner_extract`, `hector-cline_session_transfer`. Aligned in `02412b7`; the sync scripts never rewrite content, so this stays a manual authoring duty.
+  - Rule/skill **frontmatter** (`name:`) must match the installed name, i.e. `<prefix>-<file or folder name>`: `hector-os_host`, `hector-zenner_extract`, `hector-cline_session_transfer`. Aligned in `a9bc991`; the sync scripts never rewrite content, so this stays a manual authoring duty.
   - Two one-way tools per OS. `install`: repo `rules/`+`skills/` → `~/.agents/rules`+`~/.agents/skills`. `backup`: the reverse. The prefix goes on the rule **file name** and on the skill **folder name**, and is stripped again on the way back; file/folder **content is never rewritten**.
   - **Copy/overwrite only — nothing is ever deleted.** A rename or deletion on one side leaves the other side's copy in place, reported as an `ORPHAN` warning; the user removes it by hand.
   - Flag surface is exactly `--dry-run` and `-h`/`--help` in all four scripts. `prefix=`, `exclude=`, `exclude_dir=`, `cline_link=` come from `rulesync.cfg`; the folders (`rules/`, `skills/`, `~/.agents`) are hardcoded; the repo is the folder holding the script. Unknown arguments exit `1`.
@@ -49,8 +49,8 @@
 - (11-12-2026 13:13:00) README must document installing a **single** rule/skill by plain copy into `~/.agents` — no console snippets, and kept prefix-free on purpose (the tracking note lives in `scripts/README.md`).
 - (11-12-2026 15:04:00) Simplify: `~/.cline/rules` as a real folder → rename to `rules_old` + link + notify; scripts keep only `--dry-run` (+ help); prefix read from `rulesync.cfg`.
 - (11-12-2026 16:00:00) `rulesync.cfg` keeps only `prefix`, `exclude`, `exclude_dir`, `cline_link` — the `.agents`/`rules`/`skills` folders are hardcoded; configuration changes happen by editing the file, not by command line or environment.
-- (11-12-2026 17:44:00) Add the `os_host` frontmatter and align the two skill `name:` fields with their folder names → done in [02412b7](https://github.com/HectorBravo/ai_rules/commit/02412b73840c14f61c27bd4f59bb869f3fa55d77), authored by AI_bot.
-- (11-12-2026 17:50:00) Keep that content change in history as the AI's own commit rather than the user's → the user's `update rules and skills` commit was dropped and recommitted as `02412b7`; `main` was force-pushed.
+- (11-12-2026 17:44:00) Add the `os_host` frontmatter and align the two skill `name:` fields with their folder names → done in [a9bc991](https://github.com/HectorBravo/ai_rules/commit/a9bc991a33c7ccfcd2c8e276123604d2db1e5359), authored by AI_bot.
+- (11-12-2026 17:50:00) Keep that content change in history as the AI's own commit rather than the user's → the user's `update rules and skills` commit was dropped and recommitted as `a9bc991`; `main` was force-pushed.
 
 ### Subtasks / Plan
 
@@ -63,7 +63,7 @@
 - [x] Subtask 7 — `skills/rules_manager/SKILL.md` (derives its prefix from its own installed folder name, reads the registry for the repo path, always shows `--dry-run` first).
 - [x] Subtask 8 — `README.md` (7 sections) + `scripts/README.md` (flags, exclusions, guards, machine state, requirements).
 - [x] Subtask 9 — Live verification on Linux: both directions byte-identical round-trips, every link branch, prefix isolation, double-prefix guard, dry-run purity, flag rejection, scratch-`HOME` install into the hardcoded layout.
-- [x] Subtask 10 — Push the AI branch and merge it into `main` (history rewritten: root `494ca53` with this work merged on top); the branch was deleted once merged.
+- [x] Subtask 10 — Push the AI branch and merge it into `main` (history rewritten: root `0793c40` with this work merged on top); the branch was deleted once merged.
 - [ ] Subtask 11 — Execute the `.bat` pair on a real Windows host and reconcile any `robocopy` differences (empty directories are copied by `/E` but skipped by the bash version).
 
 ### Full Context Notes for AI Agents
@@ -123,12 +123,11 @@ into `scripts/` or the skill (derive from `git remote get-url origin`, the scrip
 registry); let a `.env` into the repo; use broad name-based process kills.
 
 **History.** The repository history was rebuilt clean on 11-12-2026 at the user's request: root
-`494ca53 ai_rules repo init` → `1652f37` (this log) → `e136756` (code) → merge `568a013` on `main`;
+`0793c40 ai_rules repo init` → `e3fc20f` (this log) → `dd3959f` (code) → merge `191ecf8` on `main`;
 `feat/ai-rules-sync-scripts` was then deleted (local and remote). The user then committed their own
-content: `3d3fe29 add own rules` (`rules/*.md`) and `89e76d8 add own skills` (three skills), followed
-by AI_bot log commits. `02412b7` carries the frontmatter/`name:` alignment. The pre-rewrite tip
-(`c2af555`) survives only locally as branch `backup/pre-rewrite`
-(`git branch -D backup/pre-rewrite` when the new history is confirmed good).
+content: `d31713a add own rules` (`rules/*.md`) and `56e3e6e add own skills` (three skills), followed
+by AI_bot log commits. `a9bc991` carries the frontmatter/`name:` alignment. The pre-rewrite history
+is gone — its local backup branch was deleted, so every hash in this file resolves on `main`.
 
 **State.** `main` is the only branch on the remote and carries everything: the sync tooling plus the
 user's rules and skills. Linux verification green (9 files installed, both round-trips byte-identical,
@@ -142,4 +141,4 @@ pending confirmations above.
 
 | Created | Task | Type | Subtasks | Time Spent |
 |---------|------|------|----------|------------|
-| 11-12-2026 12:56:00 | [T1: install/backup scripts + rules_manager skill](#task-t1-installbackup-scripts--rules_manager-skill) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 10/11 | 3h 15m |
+| 11-12-2026 12:56:00 | [T1: install/backup scripts + rules_manager skill](#task-t1-installbackup-scripts--rules_manager-skill) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 10/11 | 3h 20m |
