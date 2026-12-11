@@ -1,5 +1,5 @@
 ---
-name: zenner-extract
+name: hector-zenner_extract
 description: >-
   Download the most recent Zenner (myzenner.ae) cooling Statement PDF into the
   local bills folder, named YYYYMMDD.pdf. Driven by playwright-cli so it adapts

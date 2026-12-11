@@ -1,5 +1,5 @@
 ---
-name: cline-session-transfer
+name: hector-cline_session_transfer
 description: Move a Cline session between computers (laptop -> main PC, work -> home). Locate
   a session by title, zip it into the current folder, or ship it over ssh and register it on
   the other machine. Covers listing sessions (pinned + last N by last message), session

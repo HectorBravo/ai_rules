@@ -1,3 +1,12 @@
+---
+name: hector-os_host
+description: >-
+  OS-specific host rules: detect the environment once at start, quote shell
+  metacharacters on every platform, require explicit user approval before
+  installing anything, and follow the matching privileges set (Windows with or
+  without admin, Linux/macOS non-privileged, sudo only when requested).
+---
+
 # Host Rules
 
 **MANDATORY — detect your environment ONCE at start:** `$PSVersionTable.PSVersion` (Windows) or
