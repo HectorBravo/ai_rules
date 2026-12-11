@@ -15,9 +15,9 @@
 - **Status**: <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span>
 - **Type**: <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span>
 - **Created**: 11-12-2026 12:56:00
-- **Last Updated**: 11-12-2026 17:35:00
-- **Time Spent**: 2h 45m
-- **Branch**: [`feat/ai-rules-sync-scripts`](https://github.com/HectorBravo/ai_rules/tree/feat/ai-rules-sync-scripts) — merged into `main`
+- **Last Updated**: 11-12-2026 17:40:00
+- **Time Spent**: 2h 50m
+- **Branch**: `feat/ai-rules-sync-scripts` — merged into `main` (merge `568a013`) and deleted after the merge, locally and on the remote
 - **Commit(s)**: [1652f37](https://github.com/HectorBravo/ai_rules/commit/1652f375d7b35445808ca3cfabc13a9dd14ec3cd) (log), [e136756](https://github.com/HectorBravo/ai_rules/commit/e1367567b690a623772f6a9bc67d464614120b8e) (code), merge [568a013](https://github.com/HectorBravo/ai_rules/commit/568a013f304810834383ce73f583f8c042f80710) on `main`; root [494ca53](https://github.com/HectorBravo/ai_rules/commit/494ca53563a55fcd5e60da36a522ac5120539343) `ai_rules repo init`
 - **Blockers**: none
 - **Findings & Notes**:
@@ -40,6 +40,7 @@
 - [ ] (11-12-2026 13:16:00) Remove the legacy duplicate sources under `configs/AI/` (old `hector-*.md` rules, `hector-*`/`katim-*` skill folders) and the `AI/rules2` symlink now that `~/.agents` + `~/.cline/rules` are authoritative?
 - [ ] (11-12-2026 13:16:00) `rules/os_host.md` has no frontmatter at all (it starts `# Host Rules`) while the other two rules carry `name:`/`description:` — add `name: hector-os_host` + a description for consistency?
 - [ ] (11-12-2026 15:33:00) A per-item `backup --item <name>` was dropped along with the other flags (a full backup is one cheap pass and one file can be copied by hand). Want it back?
+- [ ] (11-12-2026 17:40:00) Two skill `name:` fields do not match their folder, so they load without the prefix (`skills/zenner_extract/SKILL.md` → `name: zenner-extract`, `skills/cline_session_transfer/SKILL.md` → `name: cline-session-transfer`; compare `hector-project_indexer` / `hector-rules_manager`). Cosmetic — `backup` maps by folder — but aligning them means editing the files by hand, since the scripts never touch content. Do it?
 
 **Confirmed (user provided):**
 
@@ -61,7 +62,7 @@
 - [x] Subtask 7 — `skills/rules_manager/SKILL.md` (derives its prefix from its own installed folder name, reads the registry for the repo path, always shows `--dry-run` first).
 - [x] Subtask 8 — `README.md` (7 sections) + `scripts/README.md` (flags, exclusions, guards, machine state, requirements).
 - [x] Subtask 9 — Live verification on Linux: both directions byte-identical round-trips, every link branch, prefix isolation, double-prefix guard, dry-run purity, flag rejection, scratch-`HOME` install into the hardcoded layout.
-- [x] Subtask 10 — Push the AI branch and merge it into `main` (history rewritten: `main` starts from `3e7913d` with this work merged on top).
+- [x] Subtask 10 — Push the AI branch and merge it into `main` (history rewritten: root `494ca53` with this work merged on top); the branch was deleted once merged.
 - [ ] Subtask 11 — Mirror the identical files into the sibling rules repo (its own `prefix=` in `rulesync.cfg`, own task-log entry, its `rules_manager` authored with that repo's `name:` prefix).
 - [ ] Subtask 12 — Execute the `.bat` pair on a real Windows host and reconcile any `robocopy` differences (empty directories are copied by `/E` but skipped by the bash version).
 
@@ -122,16 +123,17 @@ into `scripts/` or the skill (derive from `git remote get-url origin`, the scrip
 registry); let a `.env` into the repo; use broad name-based process kills.
 
 **History.** The repository history was rebuilt clean on 11-12-2026 at the user's request: root
-`494ca53 ai_rules repo init` → `1652f37` (this log) → `e136756` (code) → merge `568a013` on `main`.
-The pre-rewrite tip (`c2af555`) survives only locally as branch `backup/pre-rewrite`; delete it once
-the new history is confirmed good (`git branch -D backup/pre-rewrite`). The user's `rules/` and other
-skills were deliberately never committed.
+`494ca53 ai_rules repo init` → `1652f37` (this log) → `e136756` (code) → merge `568a013` on `main`;
+`feat/ai-rules-sync-scripts` was then deleted (local and remote). The user committed their own content
+right after: `3d3fe29 add own rules` (`rules/*.md`) and `89e76d8 add own skills` (three skills). The
+pre-rewrite tip (`c2af555`) survives only locally as branch `backup/pre-rewrite`
+(`git branch -D backup/pre-rewrite` when the new history is confirmed good).
 
-**State.** Merged and pushed: `main` and `feat/ai-rules-sync-scripts` point at the same commit — this
-log commit closes the task. Linux verification green (9 files installed, both round-trips
-byte-identical, every link branch, dry-run pure, guards firing). The live install is current and Cline
-reaches it through `~/.cline/rules -> ~/.agents/rules`. Open: subtask 11 (sibling repo mirror), subtask
-12 (real Windows run) and the four pending confirmations above.
+**State.** `main` is the only branch on the remote and carries everything: the sync tooling plus the
+user's rules and skills. Linux verification green (9 files installed, both round-trips byte-identical,
+every link branch, dry-run pure, guards firing) and the live install is current — Cline reaches the
+rules through `~/.cline/rules -> ~/.agents/rules`. Open: subtask 11 (sibling repo mirror), subtask 12
+(real Windows run) and the pending confirmations above.
 
 ---
 
@@ -139,4 +141,4 @@ reaches it through `~/.cline/rules -> ~/.agents/rules`. Open: subtask 11 (siblin
 
 | Created | Task | Type | Subtasks | Time Spent |
 |---------|------|------|----------|------------|
-| 11-12-2026 12:56:00 | [T1: install/backup scripts + rules_manager skill](#task-t1-installbackup-scripts--rules_manager-skill) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 10/12 | 2h 45m |
+| 11-12-2026 12:56:00 | [T1: install/backup scripts + rules_manager skill](#task-t1-installbackup-scripts--rules_manager-skill) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 10/12 | 2h 50m |
