@@ -127,11 +127,11 @@ The pre-rewrite tip (`c2af555`) survives only locally as branch `backup/pre-rewr
 the new history is confirmed good (`git branch -D backup/pre-rewrite`). The user's `rules/` and other
 skills were deliberately never committed.
 
-**State.** Merged and pushed: `main` = `568a013`, `feat/ai-rules-sync-scripts` = `e136756` (fast-
-forwarded onto `main` after this log commit). Linux verification green (9 files installed, both
-round-trips byte-identical, every link branch, dry-run pure, guards firing). The live install is
-current and Cline reaches it through `~/.cline/rules -> ~/.agents/rules`. Open: subtask 11 (sibling
-repo mirror), subtask 12 (real Windows run) and the four pending confirmations above.
+**State.** Merged and pushed: `main` and `feat/ai-rules-sync-scripts` point at the same commit — this
+log commit closes the task. Linux verification green (9 files installed, both round-trips
+byte-identical, every link branch, dry-run pure, guards firing). The live install is current and Cline
+reaches it through `~/.cline/rules -> ~/.agents/rules`. Open: subtask 11 (sibling repo mirror), subtask
+12 (real Windows run) and the four pending confirmations above.
 
 ---
 
