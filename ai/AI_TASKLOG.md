@@ -40,7 +40,6 @@
 - [ ] (11-12-2026 13:16:00) Remove the legacy duplicate sources under `configs/AI/` (old `hector-*.md` rules, `hector-*`/`katim-*` skill folders) and the `AI/rules2` symlink now that `~/.agents` + `~/.cline/rules` are authoritative?
 - [ ] (11-12-2026 13:16:00) `rules/os_host.md` has no frontmatter at all (it starts `# Host Rules`) while the other two rules carry `name:`/`description:` — add `name: hector-os_host` + a description for consistency?
 - [ ] (11-12-2026 15:33:00) A per-item `backup --item <name>` was dropped along with the other flags (a full backup is one cheap pass and one file can be copied by hand). Want it back?
-- [ ] (11-12-2026 17:40:00) Two skill `name:` fields do not match their folder, so they load without the prefix (`skills/zenner_extract/SKILL.md` → `name: zenner-extract`, `skills/cline_session_transfer/SKILL.md` → `name: cline-session-transfer`; compare `hector-project_indexer` / `hector-rules_manager`). Cosmetic — `backup` maps by folder — but aligning them means editing the files by hand, since the scripts never touch content. Do it?
 
 **Confirmed (user provided):**
 
