@@ -1,0 +1,45 @@
+# Node artifact files
+node_modules/
+dist/
+
+# Compiled Java class files
+*.class
+
+# Compiled Python bytecode
+*.py[cod]
+
+# log files
+*.log
+
+# Package files
+*.jar
+
+# backup / temporary / lock / pid / socket files
+*.bak
+*.tmp
+*.temp
+*.lock
+*.pid
+*.sock
+*.swp
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# Applications
+*.app
+*.exe
+*.war
+
+# Large media files
+*.mp4
+*.tiff
+*.avi
+*.flv
+*.mov
+*.wmv
+
+# env files holding real secrets; *_sample templates stay tracked
+.env
+.backup.env
