@@ -4,21 +4,21 @@
 
 | Created | Task | Status | Type | Subtasks | Time Spent | Blockers |
 |---------|------|--------|------|----------|------------|----------|
-| 11-12-2026 12:56:00 | [T1: install/backup scripts + rules_manager skill](#task-t1-installbackup-scripts--rules_manager-skill) | <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span> | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 10/12 | 2h 35m | none |
+| — | (nothing open) | — | — | — | — | — |
 
-> ✅ **0 completed task(s)** — [View completed tasks](#completed-tasks)
+> ✅ **1 completed task(s)** — [View completed tasks](#completed-tasks)
 
 ---
 
 ## Task T1: install/backup scripts + rules_manager skill
 
-- **Status**: <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span>
+- **Status**: <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span>
 - **Type**: <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span>
 - **Created**: 11-12-2026 12:56:00
-- **Last Updated**: 11-12-2026 17:31:00
-- **Time Spent**: 2h 35m
-- **Branch**: [`feat/ai-rules-sync-scripts`](https://github.com/HectorBravo/ai_rules/tree/feat/ai-rules-sync-scripts)
-- **Commit(s)**: pending
+- **Last Updated**: 11-12-2026 17:35:00
+- **Time Spent**: 2h 45m
+- **Branch**: [`feat/ai-rules-sync-scripts`](https://github.com/HectorBravo/ai_rules/tree/feat/ai-rules-sync-scripts) — merged into `main`
+- **Commit(s)**: [1652f37](https://github.com/HectorBravo/ai_rules/commit/1652f375d7b35445808ca3cfabc13a9dd14ec3cd) (log), [e136756](https://github.com/HectorBravo/ai_rules/commit/e1367567b690a623772f6a9bc67d464614120b8e) (code), merge [568a013](https://github.com/HectorBravo/ai_rules/commit/568a013f304810834383ce73f583f8c042f80710) on `main`; root [494ca53](https://github.com/HectorBravo/ai_rules/commit/494ca53563a55fcd5e60da36a522ac5120539343) `ai_rules repo init`
 - **Blockers**: none
 - **Findings & Notes**:
   - Delivered by this task: `rulesync.cfg`, `scripts/install.sh`, `scripts/backup.sh`, `scripts/install.bat`, `scripts/backup.bat`, `scripts/README.md`, `skills/rules_manager/SKILL.md`, `README.md`, `.gitattributes`, `.gitignore`, `vendored/.gitkeep`.
@@ -121,14 +121,17 @@ any `<other-prefix>-*` item; delete anything anywhere; hardcode an absolute home
 into `scripts/` or the skill (derive from `git remote get-url origin`, the script location, or the
 registry); let a `.env` into the repo; use broad name-based process kills.
 
-**History.** The repository was rebuilt to start clean on 11-12-2026: `main` is `3e7913d first commit`
-plus this work merged from `feat/ai-rules-sync-scripts`. The pre-rewrite tip (`c2af555`) survives only
-locally, as branch `backup/pre-rewrite`; delete it once the new history is confirmed good.
+**History.** The repository history was rebuilt clean on 11-12-2026 at the user's request: root
+`494ca53 ai_rules repo init` → `1652f37` (this log) → `e136756` (code) → merge `568a013` on `main`.
+The pre-rewrite tip (`c2af555`) survives only locally as branch `backup/pre-rewrite`; delete it once
+the new history is confirmed good (`git branch -D backup/pre-rewrite`). The user's `rules/` and other
+skills were deliberately never committed.
 
-**State.** Linux verification green (9 files installed, both round-trips byte-identical, every link
-branch, dry-run pure, guards firing). The live install is current and Cline reaches it through
-`~/.cline/rules -> ~/.agents/rules`. Open: subtask 11 (sibling repo mirror), subtask 12 (real Windows
-run) and the four pending confirmations above.
+**State.** Merged and pushed: `main` = `568a013`, `feat/ai-rules-sync-scripts` = `e136756` (fast-
+forwarded onto `main` after this log commit). Linux verification green (9 files installed, both
+round-trips byte-identical, every link branch, dry-run pure, guards firing). The live install is
+current and Cline reaches it through `~/.cline/rules -> ~/.agents/rules`. Open: subtask 11 (sibling
+repo mirror), subtask 12 (real Windows run) and the four pending confirmations above.
 
 ---
 
@@ -136,4 +139,4 @@ run) and the four pending confirmations above.
 
 | Created | Task | Type | Subtasks | Time Spent |
 |---------|------|------|----------|------------|
-| — | (none yet) | — | — | — |
+| 11-12-2026 12:56:00 | [T1: install/backup scripts + rules_manager skill](#task-t1-installbackup-scripts--rules_manager-skill) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 10/12 | 2h 45m |
