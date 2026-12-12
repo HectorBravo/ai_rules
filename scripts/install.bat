@@ -144,7 +144,7 @@ if "%MODE%"=="dry-run" (
   set /a COPIED+=1
   goto :eof
 )
-for %%d in ("%~2") do set "DSTDIR=%%~dph"
+for %%d in ("%~2") do set "DSTDIR=%%~dpd"
 if not exist "!DSTDIR!" mkdir "!DSTDIR!" 2>nul
 if not exist "!DSTDIR!" ( echo ERROR: cannot create "!DSTDIR!" >&2 & set /a FAILED+=1 & goto :eof )
 copy /y "%~1" "%~2" >nul
