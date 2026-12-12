@@ -4,7 +4,7 @@
 
 | Created | Task | Status | Type | Subtasks | Time Spent | Blockers |
 |---------|------|--------|------|----------|------------|----------|
-| 12-12-2026 20:16:24 | [T2: .bat creates `*.mdph` junk folders](#task-t2-bat-creates-mdph-junk-folders) | <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 3/5 | 0h 20m | none |
+| 12-12-2026 20:16:24 | [T2: .bat creates `*.mdph` junk folders](#task-t2-bat-creates-mdph-junk-folders) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 5/5 | 0h 25m | none |
 
 > ✅ **1 completed task(s)** — [View completed tasks](#completed-tasks)
 
@@ -12,13 +12,13 @@
 
 ## Task T2: .bat creates `*.mdph` junk folders
 
-- **Status**: <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span>
+- **Status**: <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span>
 - **Type**: <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span>
 - **Created**: 12-12-2026 20:16:24
-- **Last Updated**: 12-12-2026 20:16:24
-- **Time Spent**: 0h 20m
-- **Branch**: pending
-- **Commit(s)**: pending
+- **Last Updated**: 12-12-2026 20:25:00
+- **Time Spent**: 0h 25m
+- **Branch**: `fix/ai-bat-mdph-folder` — merged into `main` (merge `48cb5b3`) and deleted after the merge, locally and on the remote
+- **Commit(s)**: [27cfc45](https://github.com/HectorBravo/ai_rules/commit/27cfc45) (log before push), [0a7b6d5](https://github.com/HectorBravo/ai_rules/commit/0a7b6d5) (code), merge [48cb5b3](https://github.com/HectorBravo/ai_rules/commit/48cb5b3) on `main`
 - **Blockers**: none
 - **Findings & Notes**:
   - `install.bat`/`backup.bat` created an empty folder named `<installed-rule>.mdph` (e.g. `C:\Users\<user>\.agents\rules\hector-os_host.mdph`) next to every installed rule — a real Windows-run defect, the class of problem [T1 subtask 11](#task-t1-installbackup-scripts--rules_manager-skill) was meant to catch.
@@ -40,8 +40,8 @@ None yet.
 - [x] Subtask 1 — Reproduce + prove root cause (`%%~dph` appends literal `ph`).
 - [x] Subtask 2 — Fix both `.bat` files (`%%~dph` → `%%~dpd`).
 - [x] Subtask 3 — Delete the empty `*.mdph` folders a prior run left in `~/.agents/rules`.
-- [ ] Subtask 4 — Commit log, create AI branch, push code.
-- [ ] Subtask 5 — After merge: final log on main, fast-forward + re-push AI branch, delete it.
+- [x] Subtask 4 — Commit log, create AI branch, push code.
+- [x] Subtask 5 — After merge: final log on main, fast-forward + re-push AI branch, delete it.
 
 ### Full Context Notes for AI Agents
 
