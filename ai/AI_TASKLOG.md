@@ -4,9 +4,62 @@
 
 | Created | Task | Status | Type | Subtasks | Time Spent | Blockers |
 |---------|------|--------|------|----------|------------|----------|
-| — | (nothing open) | — | — | — | — | — |
+| 12-12-2026 20:16:24 | [T2: .bat creates `*.mdph` junk folders](#task-t2-bat-creates-mdph-junk-folders) | <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 3/5 | 0h 20m | none |
 
 > ✅ **1 completed task(s)** — [View completed tasks](#completed-tasks)
+
+---
+
+## Task T2: .bat creates `*.mdph` junk folders
+
+- **Status**: <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span>
+- **Type**: <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span>
+- **Created**: 12-12-2026 20:16:24
+- **Last Updated**: 12-12-2026 20:16:24
+- **Time Spent**: 0h 20m
+- **Branch**: pending
+- **Commit(s)**: pending
+- **Blockers**: none
+- **Findings & Notes**:
+  - `install.bat`/`backup.bat` created an empty folder named `<installed-rule>.mdph` (e.g. `C:\Users\<user>\.agents\rules\hector-os_host.mdph`) next to every installed rule — a real Windows-run defect, the class of problem [T1 subtask 11](#task-t1-installbackup-scripts--rules_manager-skill) was meant to catch.
+  - Root cause: `for %%d in ("%~2") do set "DSTDIR=%%~dph"` — batch modifiers are `~<modifiers><var>` (var letter LAST). The loop var is literally `d`, so cmd read `%%~dph` as modifiers `d`+`p` on a non-existent var `h`, emitting the raw path plus literal `ph`. Proven on-host: `%%~dph` → `...\hector-os_host.mdph`; `%%~dpd` → `...\rules\`.
+  - Fix: `%%~dph` → `%%~dpd` in both `.bat` files. Verified live — fixed install leaves only the three correct `.md` files, no `.mdph`.
+
+### User Confirmations
+
+**Pending (awaiting user response):**
+
+None yet.
+
+**Confirmed (user provided):**
+
+- (12-12-2026 20:16:24) Do the usual ceremony and merge to main, delete the AI branch → proceeding.
+
+### Subtasks / Plan
+
+- [x] Subtask 1 — Reproduce + prove root cause (`%%~dph` appends literal `ph`).
+- [x] Subtask 2 — Fix both `.bat` files (`%%~dph` → `%%~dpd`).
+- [x] Subtask 3 — Delete the empty `*.mdph` folders a prior run left in `~/.agents/rules`.
+- [ ] Subtask 4 — Commit log, create AI branch, push code.
+- [ ] Subtask 5 — After merge: final log on main, fast-forward + re-push AI branch, delete it.
+
+### Full Context Notes for AI Agents
+
+**Bug.** `scripts/install.bat:147` and `scripts/backup.bat:138`, inside `:copy_file`:
+```bat
+for %%d in ("%~2") do set "DSTDIR=%%~dph"   rem BROKEN → appends literal "ph"
+for %%d in ("%~2") do set "DSTDIR=%%~dpd"   rem FIXED  → parent dir, trailing backslash
+```
+`%~2` is the destination FILE path (`%RULES_DST%\%PREFIX%-<name>.md`). Correct modifier on loop var `d`
+is drive+path = `%%~dpd`. The old `%%~dph` is not a valid modifier combo, so cmd returns the operand
+unchanged with the two trailing letters appended; the following `mkdir "!DSTDIR!"` then creates the junk.
+
+**Verified on Windows 10.0.26300.** Fixed live run output: rules dir holds only
+`hector-core.md`, `hector-git_usage.md`, `hector-os_host.md`. No `.mdph`. Cleanup of the three empty
+junk folders was done with a name filter (`-like '*.mdph'`) + per-folder emptiness check (all 0 items).
+
+**Note.** The bash pair (`install.sh`/`backup.sh`) is unaffected — it derives the dir with `${f%/*}`, no
+equivalent bug. `scripts/README.md` needs no change (behaviour unchanged, only the junk side effect gone).
 
 ---
 
