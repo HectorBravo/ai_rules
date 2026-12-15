@@ -4,22 +4,22 @@
 
 | Created | Task | Status | Type | Subtasks | Time Spent | Blockers |
 |---------|------|--------|------|----------|------------|----------|
-| 15-12-2026 10:06:29 | [T3: Per-user vendored skills installer](#task-t3-per-user-vendored-skills-installer) | <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span> | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 6/7 | 1h 50m | none |
+| 15-12-2026 10:06:29 | [T3: Per-user vendored skills installer](#task-t3-per-user-vendored-skills-installer) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 7/7 | 2h 0m | none |
 | 12-12-2026 20:16:24 | [T2: .bat creates `*.mdph` junk folders](#task-t2-bat-creates-mdph-junk-folders) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 5/5 | 0h 25m | none |
 
-> ✅ **1 completed task(s)** — [View completed tasks](#completed-tasks)
+> ✅ **2 completed task(s)** — [View completed tasks](#completed-tasks)
 
 ---
 
 ## Task T3: Per-user vendored skills installer
 
-- **Status**: <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span>
+- **Status**: <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span>
 - **Type**: <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span>
 - **Created**: 15-12-2026 10:06:29
-- **Last Updated**: 15-12-2026 12:45:00
-- **Time Spent**: 1h 50m
-- **Branch**: [`feat/ai-vendor-skills-installer`](https://github.com/HectorBravo/ai_rules/tree/feat/ai-vendor-skills-installer) — created from `main` for the push
-- **Commit(s)**: pending
+- **Last Updated**: 15-12-2026 12:52:00
+- **Time Spent**: 2h 0m
+- **Branch**: [`feat/ai-vendor-skills-installer`](https://github.com/HectorBravo/ai_rules/tree/feat/ai-vendor-skills-installer) — merged into `main` (merge `86311a9`) and deleted after the merge, locally and on the remote
+- **Commit(s)**: [3ab8d2c](https://github.com/HectorBravo/ai_rules/commit/3ab8d2c) (log before push), [e878bf4](https://github.com/HectorBravo/ai_rules/commit/e878bf4) (code), merge [86311a9](https://github.com/HectorBravo/ai_rules/commit/86311a9) on `main`
 - **Blockers**: none
 - **Findings & Notes**:
   - Mechanism: `scripts/install-vendor-skills.sh` + `.bat`, driven by a repo-root `.env`-style pair —
@@ -46,7 +46,7 @@
 
 **Pending (awaiting user response):**
 
-- [ ] (15-12-2026 12:45:00) After the merge to `main`: confirm deletion of the AI branch (local + remote), as done for T2.
+None yet.
 
 **Confirmed (user provided):**
 
@@ -70,6 +70,8 @@
 - (15-12-2026 12:38:00) Layout block was wrong about `vendored/`: it said "third-party rules/skills", but only
       **rules** can live there (`vendored/rules/`); vendored skills are not stored in the repo → reworded to say
       skills live in `~/.agents/skills`, installed by the skills CLI from `vendor-skills.local.txt`.
+- (15-12-2026 12:45:00) "do the ceremony to end up pushing to main and deleting the ai branch" + keep
+      `vendored/rules/.gitkeep` → merged `--no-ff` into `main`, final log commit on top, branch deleted local+remote.
 
 ### Subtasks / Plan
 
@@ -79,7 +81,7 @@
 - [x] Subtask 4 — Add the Windows `.bat` twin.
 - [x] Subtask 5 — Live-test: bootstrap of the per-user list, dry-run plan, real install of all 5 sources, `--update`.
 - [x] Subtask 6 — Docs: repo `README.md` section + Layout block (incl. user's own edits, fork note, `vendored/` = rules only) and `scripts/README.md` section.
-- [ ] Subtask 7 — Create branch, dedicated log commit, push code with `-u`; after merge: final log on `main`, fast-forward + re-push, delete branch.
+- [x] Subtask 7 — Create branch, dedicated log commit, push code with `-u`; after merge: final log on `main`, fast-forward + re-push, delete branch.
 
 ### Full Context Notes for AI Agents
 
@@ -125,9 +127,9 @@ No update path in the scripts — updating is `npx skills update -g -y`, run by 
 `</dev/null`, otherwise it consumes the loop's input — this is what made the first implementation install
 only the first entry.
 
-**Current state.** Implemented and live-verified; nothing committed. Next step only after the user reviews:
-`git checkout -b feat/ai-vendor-skills-installer`, dedicated `docs(ai):` log commit, code commit
-`feat(scripts): [ai] add per-user vendored skills installer`, `git push -u`.
+**Current state.** Done and merged: log `3ab8d2c` → code `e878bf4` on the AI branch → merge `86311a9` on `main`;
+this final log commit sits directly on top of the merge, then the AI branch was fast-forwarded onto it and
+deleted locally and on the remote. Nothing further pending; a session reload picks up the newly installed skills.
 
 ---
 
@@ -135,6 +137,7 @@ only the first entry.
 
 | Created | Task | Type | Subtasks | Time Spent |
 |---------|------|------|----------|------------|
+| 15-12-2026 10:06:29 | [T3: Per-user vendored skills installer](#task-t3-per-user-vendored-skills-installer) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 7/7 | 2h 0m |
 | 12-12-2026 20:16:24 | [T2: .bat creates `*.mdph` junk folders](#task-t2-bat-creates-mdph-junk-folders) | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 5/5 | 0h 25m |
 
 ---
