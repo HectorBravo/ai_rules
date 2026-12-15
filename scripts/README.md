@@ -23,6 +23,46 @@ Nothing else is configurable on the command line: the **prefix** and the **cline
 `rulesync.cfg`, the **folders are hardcoded** (see above), and the repo is the folder holding the
 script. Exit codes: `0` ok (warnings possible) · `1` config error · `2` copy failure.
 
+## install-vendor-skills.sh / .bat — third-party skills (per-user list)
+
+Different mechanism from install/backup: the **skills CLI** (`npx skills`) installs these, they are
+**not prefixed**, and each user keeps their own curated list. Same pattern as `.env`: a tracked template
+plus a git-ignored local file, both in the **repo root**. First install, or refresh after the repo changes.
+
+| what | where |
+|---|---|
+| template (tracked, self-labelled, comments only) | `vendor-skills.txt` |
+| your real list (git-ignored, created on first run) | `vendor-skills.local.txt` |
+
+One entry per line: `<author>/<repo>@<skill>` for one skill, `<author>/<repo>` for every skill of that
+repo; `#` starts a comment (inline too). Each entry runs `npx skills add <entry> -g -y` (`-g` global,
+`-y` never ask).
+
+```bash
+scripts/install-vendor-skills.sh --dry-run    # show the commands, install nothing
+scripts/install-vendor-skills.sh              # install every entry of your list
+```
+```bat
+scripts\install-vendor-skills.bat --dry-run
+scripts\install-vendor-skills.bat
+```
+
+- **Updating is not part of these scripts**: once installed, update with the skills CLI directly —
+  `npx skills update -g -y` (`-y` only skips the confirmation prompt; `-g` = globally installed skills).
+- **Prerequisite**: `npx` must exist — Windows: Node.js from nodejs.org (web installer); Linux/macOS:
+  `sudo apt update && sudo apt install nodejs npm -y`. The script never installs anything; it exits `1`
+  with those instructions when `npx` is missing. The `skills` CLI itself needs no install — `npx` fetches
+  it on first use, and the first skill installed puts the `find-skills` helper in place.
+- **Telemetry disabled** — this is the **skills CLI's own** telemetry (anonymous usage events + security-audit
+  requests), not anything belonging to the vendored skills: `DISABLE_TELEMETRY=1` + `DO_NOT_TRACK=1` in the
+  environment of every call, plus `npx skills config set -g telemetry false` (writes
+  `~/.config/skills/config.yaml` / `%USERPROFILE%\.config\skills\config.yaml`).
+  Source: <https://github.com/vercel-labs/skills/blob/main/docs/troubleshooting.md#telemetry>.
+- **Nothing is deleted**: dropping an entry from the list leaves that skill installed; remove it by hand
+  (`npx skills remove <name> -g`).
+- Flags: `--dry-run`, `--list <file>` (another list), `-h`. Exit codes: `0` ok · `1` missing
+  `npx`/bad flag/template · `2` an add failed.
+
 ## Examples
 
 ```bash
