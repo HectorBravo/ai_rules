@@ -43,3 +43,7 @@ Thumbs.db
 # env files holding real secrets; *_sample templates stay tracked
 .env
 .backup.env
+
+# Per-user curated vendored-skills list: vendor-skills.txt is the tracked template,
+# each user's own vendor-skills.local.txt stays out of the repo (same pattern as .env).
+vendor-skills.local.txt

@@ -1,0 +1,17 @@
+# vendor-skills.txt — TEMPLATE, not the live list. Copy it to `vendor-skills.local.txt`
+# (same folder) and edit that copy; only your local file is used, and it stays out of git.
+#
+# scripts/install-vendor-skills.{sh,bat} read `vendor-skills.local.txt` in this (repo root) folder;
+# run them without one and they create it from this template, then tell you to edit it.
+#
+# One entry per line — what follows `add` in `npx skills add <entry> -g -y`:
+#   <author>/<repo>@<skill_name>   one skill of a repo
+#   <author>/<repo>                every skill of that repo
+# '#' starts a comment (also inline); blank lines ignored.
+#
+# Installed already? Update your vendored skills with the skills CLI, not with the scripts:
+#   npx skills update -g -y        (-y only skips the confirmation prompt)
+
+# vercel-labs/skills@find-skills
+# cline/sdk-skill
+# microsoft/playwright-cli@playwright-cli

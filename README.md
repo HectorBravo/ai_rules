@@ -66,6 +66,34 @@ an agent can run either direction on request — *"install the repo rules"*, *"b
 edited"* — without you touching a command. It finds this repo from the path `install` recorded, shows
 the `--dry-run` plan before applying, relays any warnings, and never deletes.
 
+## Third-party (vendored) skills — your own list, never committed
+
+Skills from other vendors are installed by the **skills CLI** through `scripts/install-vendor-skills.sh`
+(`.bat` on Windows), driven by a **per-user list**, `.env`-style: the tracked template `vendor-skills.txt`
+(repo root) is copied to your git-ignored `vendor-skills.local.txt`.
+
+```bash
+scripts/install-vendor-skills.sh --dry-run   # Linux, macOS — show the commands first
+scripts/install-vendor-skills.sh             # install every entry of your list (also refreshes)
+```
+```bat
+scripts\install-vendor-skills.bat --dry-run  :: Windows — see the plan first
+scripts\install-vendor-skills.bat            :: install every entry of your list (also refreshes)
+```
+
+- Requires `npx`: Windows → Node.js from nodejs.org; Linux/macOS → `sudo apt update && sudo apt install
+  nodejs npm -y`. The `skills` CLI itself is fetched by `npx` on first use.
+- Your list: `vendor-skills.local.txt` (created from `vendor-skills.txt` on first run). One entry per line —
+  `<author>/<repo>@<skill>` for one skill, `<author>/<repo>` for all of them; each runs
+  `npx skills add <entry> -g -y`.
+- **Update your vendored skills** any time with the skills CLI directly (the scripts do not update):
+  `npx skills update -g -y` — `-y` just skips the confirmation prompt, so plain `npx skills update -g` works too.
+- **Telemetry disabled** refers to the **skills CLI's own** usage telemetry and security audits
+  (`DISABLE_TELEMETRY=1`, `DO_NOT_TRACK=1`, and `npx skills config set -g telemetry false`) — see the
+  [skills troubleshooting page](https://github.com/vercel-labs/skills/blob/main/docs/troubleshooting.md#telemetry).
+- These skills keep their upstream names (no prefix) and are **never** touched by install/backup; removing
+  an entry never deletes anything. Details: `scripts/README.md`.
+
 ## Nothing is deleted
 
 Both directions only copy and overwrite. Rename or delete an item on one side and the copy on the
@@ -77,18 +105,24 @@ you, so remove it by hand once you have checked it.
 ```
 rules/      rule files, one per ruleset
 skills/     one folder per skill
-vendored/   reserved for third-party rules/skills (not installed)
-scripts/    install.sh|.bat, backup.sh|.bat, README.md
+vendored/   reserved for third-party rules (not installed)
+scripts/    install.sh|.bat, backup.sh|.bat, install-vendor-skills.sh|.bat, README.md
+vendor-skills.txt  tracked template of vendored skills; your vendor-skills.local.txt is git-ignored
 rulesync.cfg  tracked per-repo identity: prefix=, backup exclusions, cline link
 ```
 
 ## Use this repo for your own rules/skills
 
-Clone or copy it, set `prefix=` in `rulesync.cfg` to something of your own, put your rule files in
+Clone, copy or fork it, set `prefix=` in `rulesync.cfg` to something of your own, put your rule files in
 `rules/` and your skill folders in `skills/`, and run install. Every name the scripts produce follows
 that prefix — installed files, installed skill folders, the machine registry and the backup — so
 nothing needs editing in `scripts/`, and several of these repos can be installed on one machine
 without ever touching each other's items.
+
+**Fork** when you want this repo's improvements: a fork is your own remote copy, so `git fetch upstream`
+(add it once with `git remote add upstream <this-repo-url>`) then merge `upstream/main` brings in script
+and documentation changes while your rules, skills and `rulesync.cfg` stay yours. A plain clone or copy
+has no such link — updates there are manual.
 
 Keep `scripts/` and the `skills/rules_manager/` skill: they are the mechanism, and `rules_manager` is
 what tells an agent how to run both directions for you. Everything else in `rules/` and `skills/` is
