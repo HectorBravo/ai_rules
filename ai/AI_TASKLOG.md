@@ -4,9 +4,138 @@
 
 | Created | Task | Status | Type | Subtasks | Time Spent | Blockers |
 |---------|------|--------|------|----------|------------|----------|
+| 15-12-2026 10:06:29 | [T3: Per-user vendored skills installer](#task-t3-per-user-vendored-skills-installer) | <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span> | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 6/7 | 1h 50m | none |
 | 12-12-2026 20:16:24 | [T2: .bat creates `*.mdph` junk folders](#task-t2-bat-creates-mdph-junk-folders) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 5/5 | 0h 25m | none |
 
 > ✅ **1 completed task(s)** — [View completed tasks](#completed-tasks)
+
+---
+
+## Task T3: Per-user vendored skills installer
+
+- **Status**: <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span>
+- **Type**: <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span>
+- **Created**: 15-12-2026 10:06:29
+- **Last Updated**: 15-12-2026 12:45:00
+- **Time Spent**: 1h 50m
+- **Branch**: [`feat/ai-vendor-skills-installer`](https://github.com/HectorBravo/ai_rules/tree/feat/ai-vendor-skills-installer) — created from `main` for the push
+- **Commit(s)**: pending
+- **Blockers**: none
+- **Findings & Notes**:
+  - Mechanism: `scripts/install-vendor-skills.sh` + `.bat`, driven by a repo-root `.env`-style pair —
+    tracked template **`vendor-skills.txt`** (self-labelled, comments only) and the user's own
+    **`vendor-skills.local.txt`**, ignored by `.gitignore`. First run copies template → local and says
+    "edit it, then re-run". Scope: **first install / refresh only**.
+  - Updating installed skills is documented, not scripted: `npx skills update -g -y` (`-y` only skips the
+    confirmation prompt). Stated in root `README.md`, `scripts/README.md` and the template header; the
+    scripts themselves carry no update path and no comment about it (user's choice).
+  - Telemetry disabling is scoped to the **skills CLI itself** (its anonymous usage telemetry + security-audit
+    requests), not to the vendored skills: env `DISABLE_TELEMETRY=1 DO_NOT_TRACK=1` on every call + persisted
+    `npx skills config set -g telemetry false` → `~/.config/skills/config.yaml` = `{ telemetry: false }`.
+    Verified `config set` still succeeds when the env vars are already set, so the durable global config is written.
+  - **Bug found and fixed during live testing**: the `skills` CLI reads stdin, so inside
+    `while ... done < "$LIST"` it swallowed the rest of the list — only entry 1 was installed. Fix:
+    `npx ... </dev/null` (`.sh`) / `<nul` (`.bat`). After the fix all 5 entries install in one run.
+  - **Second bug found while removing `--update`**: the `.bat` telemetry block still had `goto :body` after the
+    `:body` label was deleted → would fall through to EOF/undefined behaviour. Replaced with
+    `if not … goto :telemetry_apply` + `:telemetry_done`. Audited every `goto` against the label list — all resolve.
+  - Verified live on Linux after both reworks: 5 entries → 6 skills (`geraldolsribeiro/microCI` ships
+    `microci-docs` + `microci-pipeline`), `added=5 warnings=0 failures=0`.
+
+### User Confirmations
+
+**Pending (awaiting user response):**
+
+- [ ] (15-12-2026 12:45:00) After the merge to `main`: confirm deletion of the AI branch (local + remote), as done for T2.
+
+**Confirmed (user provided):**
+
+- (15-12-2026 10:06:29) "No commits yet as I'll want to review" → changes left uncommitted in the working tree.
+- (15-12-2026 11:58:00) Template must sit at the **repo root** as `vendor-skills.txt`, self-labelled as a
+      template; the user's own file follows the `.env` / `.sample.env` convention → implemented as
+      git-ignored `vendor-skills.local.txt` (`.gitignore: vendor-skills.local.txt`).
+- (15-12-2026 11:58:00) The telemetry flag is for **the skills CLI only**, not for each vendored skill being
+      installed → wording corrected in both scripts + both READMEs; no per-skill telemetry handling exists.
+- (15-12-2026 11:58:00) `vendored/skills/.gitkeep` deletion and `vendored/rules/.gitkeep` are **intentional**
+      (no copies/submodules of external skills needed now) → left untouched, out of this task.
+- (15-12-2026 12:20:00) The scripts must NOT update vendored skills — first install / refresh only; the user
+      updates with `npx skills update -g -y` (`-y` optional, skips confirmation) → `--update` removed from both
+      scripts; documented in root README, scripts README and the template header.
+- (15-12-2026 12:24:00) Do not state inside the scripts that updating is not their purpose → those comment lines
+      removed from `.sh` and `.bat`; the scope note lives only in the docs/template.
+- (15-12-2026 12:31:00) "Use this repo for your own rules/skills" must offer **clone, copy or fork** — forking
+      does the same but keeps the user's repo updatable from this one → opening sentence changed and a short
+      paragraph added (add `upstream` remote once, `git fetch upstream`, merge `upstream/main`; clone/copy has
+      no such link).
+- (15-12-2026 12:38:00) Layout block was wrong about `vendored/`: it said "third-party rules/skills", but only
+      **rules** can live there (`vendored/rules/`); vendored skills are not stored in the repo → reworded to say
+      skills live in `~/.agents/skills`, installed by the skills CLI from `vendor-skills.local.txt`.
+
+### Subtasks / Plan
+
+- [x] Subtask 1 — Read the skills troubleshooting page; confirm the telemetry switches.
+- [x] Subtask 2 — Add `scripts/vendor-skills.txt` (tracked template, generic).
+- [x] Subtask 3 — Add `scripts/install-vendor-skills.sh` (npx check → telemetry off → add each entry; `--dry-run`, `--update`, `--list`).
+- [x] Subtask 4 — Add the Windows `.bat` twin.
+- [x] Subtask 5 — Live-test: bootstrap of the per-user list, dry-run plan, real install of all 5 sources, `--update`.
+- [x] Subtask 6 — Docs: repo `README.md` section + Layout block (incl. user's own edits, fork note, `vendored/` = rules only) and `scripts/README.md` section.
+- [ ] Subtask 7 — Create branch, dedicated log commit, push code with `-u`; after merge: final log on `main`, fast-forward + re-push, delete branch.
+
+### Full Context Notes for AI Agents
+
+**Files added/changed (working tree, uncommitted).**
+```
+vendor-skills.txt                        new   repo-root TEMPLATE; comments only (self-labelled)
+scripts/install-vendor-skills.sh         new   bash; chmod +x applied
+scripts/install-vendor-skills.bat        new   cmd; LF in worktree — .gitattributes eol=crlf normalizes at commit
+.gitignore                                    + vendor-skills.local.txt
+README.md                                       new section "Third-party (vendored) skills…"; Layout block updated
+scripts/README.md                               new section "install-vendor-skills.sh / .bat…"
+```
+Not part of this task (pre-existing, intentional per the user): `vendored/.gitkeep` deleted, `vendored/rules/`.
+
+**The user's local list (git-ignored)** `vendor-skills.local.txt`:
+```
+vercel-labs/skills@find-skills
+cline/sdk-skill
+microsoft/playwright-cli@playwright-cli
+jimliu/baoyu-skills@baoyu-youtube-transcript
+geraldolsribeiro/microCI
+```
+
+**Behaviour.** `install-vendor-skills.sh`: if `npx` missing → exit 1 with per-OS install instructions
+(Windows: nodejs.org web installer; Linux/macOS: `sudo apt update && sudo apt install nodejs npm -y`).
+Then disable the skills CLI's telemetry, then for each non-comment line
+`npx --yes skills@latest add <entry> -g -y </dev/null`; entries without `/` are skipped with `WARN`.
+No `vendor-skills.local.txt` → copy `vendor-skills.txt` onto it, print "edit it, then re-run", exit 0.
+Flags: `--dry-run`, `--list <file>`, `-h`. Exit codes: 0 / 1 (prereq, missing template, bad flag) / 2 (add failed).
+No update path in the scripts — updating is `npx skills update -g -y`, run by the user.
+
+**skills CLI facts (verified on host, node v24.23.0, npm 11.21.3).**
+- Global skills land in `~/.agents/skills/<name>` (**no prefix**) — they coexist with `<prefix>-*` items;
+  install/backup ignore them (own-prefix guard), so there is no interference either way.
+- Lock file: `~/.agents/.skill-lock.json`. Global config: `~/.config/skills/config.yaml`
+  (`%USERPROFILE%\.config\skills\config.yaml`).
+- Telemetry keys: env `DISABLE_TELEMETRY` / `DO_NOT_TRACK`; config key `telemetry` (global only); `audit`
+  covers the security-audit requests.
+- `npx skills update -g -p -y` updates all global skills and purges byte-identical upstream removals; new
+  upstream skills are only reported (`--discover` installs them).
+
+**Gotcha to remember.** Any interactive CLI invoked inside a loop that reads a file on stdin must get
+`</dev/null`, otherwise it consumes the loop's input — this is what made the first implementation install
+only the first entry.
+
+**Current state.** Implemented and live-verified; nothing committed. Next step only after the user reviews:
+`git checkout -b feat/ai-vendor-skills-installer`, dedicated `docs(ai):` log commit, code commit
+`feat(scripts): [ai] add per-user vendored skills installer`, `git push -u`.
+
+---
+
+## Completed Tasks
+
+| Created | Task | Type | Subtasks | Time Spent |
+|---------|------|------|----------|------------|
+| 12-12-2026 20:16:24 | [T2: .bat creates `*.mdph` junk folders](#task-t2-bat-creates-mdph-junk-folders) | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 5/5 | 0h 25m |
 
 ---
 
