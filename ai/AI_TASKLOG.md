@@ -4,23 +4,23 @@
 
 | Created | Task | Status | Type | Subtasks | Time Spent | Blockers |
 |---------|------|--------|------|----------|------------|----------|
-| 17-12-2026 12:08:06 | [T4: `install-vendor-skills.bat` rejects every entry](#task-t4-install-vendor-skillsbat-rejects-every-entry) | <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 0/5 | 0m | none |
+| 17-12-2026 12:08:06 | [T4: `install-vendor-skills.bat` rejects every entry](#task-t4-install-vendor-skillsbat-rejects-every-entry) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 6/6 | 1h 5m | none |
 | 15-12-2026 10:06:29 | [T3: Per-user vendored skills installer](#task-t3-per-user-vendored-skills-installer) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 7/7 | 2h 0m | none |
 | 12-12-2026 20:16:24 | [T2: .bat creates `*.mdph` junk folders](#task-t2-bat-creates-mdph-junk-folders) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 5/5 | 0h 25m | none |
 
-> ✅ **2 completed task(s)** — [View completed tasks](#completed-tasks)
+> ✅ **3 completed task(s)** — [View completed tasks](#completed-tasks)
 
 ---
 
 ## Task T4: `install-vendor-skills.bat` rejects every entry
 
-- **Status**: <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span>
+- **Status**: <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span>
 - **Type**: <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span>
 - **Created**: 17-12-2026 12:08:06
-- **Last Updated**: 17-12-2026 13:05:00
-- **Time Spent**: 0h 55m
-- **Branch**: [`fix/ai-fix-vendor-skills-entry-validation`](https://github.com/HectorBravo/ai_rules/tree/fix/ai-fix-vendor-skills-entry-validation)
-- **Commit(s)**: pending
+- **Last Updated**: 17-12-2026 14:40:05
+- **Time Spent**: 1h 5m
+- **Branch**: [`fix/ai-fix-vendor-skills-entry-validation`](https://github.com/HectorBravo/ai_rules/tree/fix/ai-fix-vendor-skills-entry-validation) — fast-forwarded into `main` and deleted (locally + remote)
+- **Commit(s)**: [a42ebf2](https://github.com/HectorBravo/ai_rules/commit/a42ebf2) on `main`
 - **Blockers**: none
 - **Findings & Notes**:
   - Reproduced with `scripts\install-vendor-skills.bat --dry-run`: all 7 entries of
@@ -71,7 +71,7 @@
 - [x] Subtask 4 — Live run: `added=7 warnings=0 failures=0`, exit 0; all 7 skills present in
       `%USERPROFILE%\.agents\skills`.
 - [x] Subtask 5 — Regression-check `install.bat --dry-run`: 3 rules + 4 skills listed, `would_copy=3`.
-- [ ] Subtask 6 — Commit log-before-push and push the branch.
+- [x] Subtask 6 — Committed (`a42ebf2`), pushed, fast-forwarded into `main`, AI branch deleted.
 
 ### Full Context Notes for AI Agents
 
@@ -119,7 +119,7 @@ logs `ENOTDIR ... mkdir '~\.continue\skills'`. User has stopped using Continue a
 **Cleanup**: scratch harnesses in `C:\Users\Public\probe*.bat` + `ivt-list.txt`; delete at task end. Never
 leave a copy of a script inside `scripts/`, and never write stray files into the repo root.
 
-**Current state**: both `.bat` fixes applied and verified live; `.sh` untouched; next = Subtask 6.
+**Current state**: done — both `.bat` fixes live on `main` (`a42ebf2`), verified; `.sh` untouched.
 
 ---
 
@@ -249,6 +249,7 @@ deleted locally and on the remote. Nothing further pending; a session reload pic
 
 | Created | Task | Type | Subtasks | Time Spent |
 |---------|------|------|----------|------------|
+| 17-12-2026 12:08:06 | [T4: `install-vendor-skills.bat` rejects every entry](#task-t4-install-vendor-skillsbat-rejects-every-entry) | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 6/6 | 1h 5m |
 | 15-12-2026 10:06:29 | [T3: Per-user vendored skills installer](#task-t3-per-user-vendored-skills-installer) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 7/7 | 2h 0m |
 | 12-12-2026 20:16:24 | [T2: .bat creates `*.mdph` junk folders](#task-t2-bat-creates-mdph-junk-folders) | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 5/5 | 0h 25m |
 
