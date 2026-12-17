@@ -4,26 +4,25 @@
 
 | Created | Task | Status | Type | Subtasks | Time Spent | Blockers |
 |---------|------|--------|------|----------|------------|----------|
-| 17-12-2026 17:29:08 | [T7: `install-vendor-skills.bat` dead after the sync rewrite](#task-t7-install-vendor-skillsbat-dead-after-the-sync-rewrite) | <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 4/5 | 0h 30m | none |
 | 17-12-2026 16:46:57 | [T6: Vendor-skills installer should sync, not re-install](#task-t6-vendor-skills-installer-should-sync-not-re-install) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 5/7 | 0h 10m | none |
 | 17-12-2026 16:28:22 | [T5: Linux `.sh` scripts break when CDPATH is set](#task-t5-linux-sh-scripts-break-when-cdpath-is-set) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 5/5 | 0h 5m | none |
 | 17-12-2026 12:08:06 | [T4: `install-vendor-skills.bat` rejects every entry](#task-t4-install-vendor-skillsbat-rejects-every-entry) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 6/6 | 1h 5m | none |
 | 15-12-2026 10:06:29 | [T3: Per-user vendored skills installer](#task-t3-per-user-vendored-skills-installer) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 7/7 | 2h 0m | none |
 | 12-12-2026 20:16:24 | [T2: .bat creates `*.mdph` junk folders](#task-t2-bat-creates-mdph-junk-folders) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 5/5 | 0h 25m | none |
 
-> ✅ **5 completed task(s)** — [View completed tasks](#completed-tasks)
+> ✅ **6 completed task(s)** — [View completed tasks](#completed-tasks)
 
 ---
 
 ## Task T7: `install-vendor-skills.bat` dead after the sync rewrite
 
-- **Status**: <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span>
+- **Status**: <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span>
 - **Type**: <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span>
 - **Created**: 17-12-2026 17:29:08
-- **Last Updated**: 17-12-2026 18:00:01
-- **Time Spent**: 0h 30m
-- **Branch**: [`fix/ai-vendor-skills-bat-parsing`](https://github.com/HectorBravo/ai_rules/tree/fix/ai-vendor-skills-bat-parsing)
-- **Commit(s)**: pending
+- **Last Updated**: 17-12-2026 18:00:38
+- **Time Spent**: 0h 31m
+- **Branch**: [`fix/ai-vendor-skills-bat-parsing`](https://github.com/HectorBravo/ai_rules/tree/fix/ai-vendor-skills-bat-parsing) — merged into `main` (`c8f086e`) and deleted (local + remote)
+- **Commit(s)**: [1b4f19b](https://github.com/HectorBravo/ai_rules/commit/1b4f19b) (log), [6db7377](https://github.com/HectorBravo/ai_rules/commit/6db7377) (fix), merge [c8f086e](https://github.com/HectorBravo/ai_rules/commit/c8f086e)
 - **Blockers**: none
 - **Findings & Notes**:
   - User reported the `.bat` "does not run with the latest change on git" — i.e. T6 (`68088d4`, the
@@ -69,7 +68,7 @@
 - [x] Fix bug 1 (top-level `exit /b 0` → `goto :eof`)
 - [x] Fix bug 2 (`>&2` inside a parenthesised block)
 - [x] Fix bugs 3 + 4 (slash test, `!` in the generated JS)
-- [ ] Merge to `main`, then fast-forward and delete the AI branch
+- [x] Merge to `main`, then fast-forward and delete the AI branch
 
 ### Full Context Notes for AI Agents
 
@@ -100,7 +99,8 @@ Repo root `D:\Repos\ai_rules`; remote `https://github.com/HectorBravo/ai_rules.g
 **Do NOT.** Re-introduce a top-level `exit /b` before code that must still run; add `!` to the JS lines
 in `:write_diff_js`; touch the `.sh` file for this bug class.
 
-**State.** Fix verified live; pending merge to `main` and deletion of `fix/ai-vendor-skills-bat-parsing`.
+**State.** Done. Merged to `main` as `c8f086e`; the AI branch was fast-forwarded onto it and deleted
+locally and on the remote. The fix is live and verified on Windows.
 
 ---
 
@@ -532,6 +532,7 @@ real install (`added=7 warnings=0 failures=0`) from repo root, from `/tmp` via a
 
 | Created | Task | Type | Subtasks | Time Spent |
 |---------|------|------|----------|------------|
+| 17-12-2026 17:29:08 | [T7: `install-vendor-skills.bat` dead after the sync rewrite](#task-t7-install-vendor-skillsbat-dead-after-the-sync-rewrite) | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 5/5 | 0h 31m |
 | 17-12-2026 16:46:57 | [T6: Vendor-skills installer should sync, not re-install](#task-t6-vendor-skills-installer-should-sync-not-re-install) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 7/7 | 0h 25m |
 | 17-12-2026 16:28:22 | [T5: Linux `.sh` scripts break when CDPATH is set](#task-t5-linux-sh-scripts-break-when-cdpath-is-set) | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 5/5 | 0h 5m |
 | 17-12-2026 12:08:06 | [T4: `install-vendor-skills.bat` rejects every entry](#task-t4-install-vendor-skillsbat-rejects-every-entry) | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 6/6 | 1h 5m |
