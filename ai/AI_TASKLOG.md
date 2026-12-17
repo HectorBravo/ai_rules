@@ -4,6 +4,7 @@
 
 | Created | Task | Status | Type | Subtasks | Time Spent | Blockers |
 |---------|------|--------|------|----------|------------|----------|
+| 17-12-2026 17:29:08 | [T7: `install-vendor-skills.bat` dead after the sync rewrite](#task-t7-install-vendor-skillsbat-dead-after-the-sync-rewrite) | <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 4/5 | 0h 30m | none |
 | 17-12-2026 16:46:57 | [T6: Vendor-skills installer should sync, not re-install](#task-t6-vendor-skills-installer-should-sync-not-re-install) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 5/7 | 0h 10m | none |
 | 17-12-2026 16:28:22 | [T5: Linux `.sh` scripts break when CDPATH is set](#task-t5-linux-sh-scripts-break-when-cdpath-is-set) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 5/5 | 0h 5m | none |
 | 17-12-2026 12:08:06 | [T4: `install-vendor-skills.bat` rejects every entry](#task-t4-install-vendor-skillsbat-rejects-every-entry) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 6/6 | 1h 5m | none |
@@ -11,6 +12,95 @@
 | 12-12-2026 20:16:24 | [T2: .bat creates `*.mdph` junk folders](#task-t2-bat-creates-mdph-junk-folders) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 5/5 | 0h 25m | none |
 
 > ✅ **5 completed task(s)** — [View completed tasks](#completed-tasks)
+
+---
+
+## Task T7: `install-vendor-skills.bat` dead after the sync rewrite
+
+- **Status**: <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span>
+- **Type**: <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span>
+- **Created**: 17-12-2026 17:29:08
+- **Last Updated**: 17-12-2026 18:00:01
+- **Time Spent**: 0h 30m
+- **Branch**: [`fix/ai-vendor-skills-bat-parsing`](https://github.com/HectorBravo/ai_rules/tree/fix/ai-vendor-skills-bat-parsing)
+- **Commit(s)**: pending
+- **Blockers**: none
+- **Findings & Notes**:
+  - User reported the `.bat` "does not run with the latest change on git" — i.e. T6 (`68088d4`, the
+    sync rewrite) broke it on Windows. Reproduced: `--dry-run` printed the banner then died with
+    *"La sintaxis del comando no es correcta."* (cmd's "The syntax of the command is incorrect").
+  - **Bug 1 — top-level `exit /b 0` kills the rest of the file.** Lines 96 and 101 (the two
+    "create the list from the template" early-exit paths) were top-level `exit /b 0`. cmd.exe stops
+    *parsing* the batch at that point, so `:read_list`, the node diff and the whole sync loop below
+    were dead code. Proven with probes p18–p24: any top-level `exit /b` before a later `for` loop
+    truncates execution; the same logic reached through `goto :eof` runs to completion.
+  - **Bug 2 — `>&2` inside a parenthesised `if (...)` block.** Lines 158/159 held
+    `if "..."=="-" ( echo WARN ... >&2 & set /a WARNED+=1 & goto :eof )`. Inside the block the `>` of
+    `>&2` collides with the `&` chain → parse error, script aborts. Fixed by moving the message into a
+    `:bad_entry` label outside the block (probe p26 reproduces it in three lines).
+  - **Bug 3 — the slash test never fires.** `if not "!L:/=!!"=="!L!"` compared equal to itself, so all
+    7 entries were rejected with `WARN: skipping ... expected <author>/<repo>`. Replaced with a
+    `for /f "tokens=1,* delims=/" %%q in ("!L!") do if not "%%r"=="" goto :entry_ok` split test.
+  - **Bug 4 — delayed expansion eats every `!` in the generated JS.** `setlocal enabledelayedexpansion`
+    is on for the whole script, so the `>>"%JSFILE%" echo ...` lines lost their `!`:
+    `if(!want.has(repo))` → `if(want.has(repo))`, and `String(s.source||"")` was truncated at the `|`.
+    Node then failed with `TypeError: Cannot read properties of undefined (reading 'push')` and, before
+    that fix, `SyntaxError: missing ) after argument list`. Neither `^!` nor `%BANG%` survives the
+    redirect (probes esc.bat/esc2.bat/esc3.bat/esc4.bat), so the JS was rewritten to avoid `!` entirely:
+    `if(t==="")`, `want.has(repo)===false`, and `||` escaped as `^|^|`.
+  - Also removed the now-unused `:trim` subroutine — line 155 called it but read `L`, never `RETVAL`,
+    so its result was discarded; the leading-space trim is inlined instead.
+  - `.sh` counterpart **untouched** — it has none of these bugs (its `exit 0` paths are inside
+    functions/`if` blocks that bash parses normally).
+
+### User Confirmations
+
+**Pending (awaiting user response):**
+
+- None yet.
+
+**Confirmed (user provided):**
+
+- (17-12-2026 18:00:01) merge to main and remove the ai branch → "it works, merge to main and remove the ai branch"
+
+### Subtasks / Plan
+
+- [x] Reproduce the failure on Windows and isolate the first parse error
+- [x] Fix bug 1 (top-level `exit /b 0` → `goto :eof`)
+- [x] Fix bug 2 (`>&2` inside a parenthesised block)
+- [x] Fix bugs 3 + 4 (slash test, `!` in the generated JS)
+- [ ] Merge to `main`, then fast-forward and delete the AI branch
+
+### Full Context Notes for AI Agents
+
+> **Purpose**: self-contained knowledge base to resume/restart without other context.
+
+**File**: `scripts/install-vendor-skills.bat` (Windows), counterpart `install-vendor-skills.sh`.
+Repo root `D:\Repos\ai_rules`; remote `https://github.com/HectorBravo/ai_rules.git`.
+
+**cmd.exe parsing rules that caused all four bugs — remember these:**
+
+1. A **top-level `exit /b`** ends parsing of the batch file; code after it never runs. Use `goto :eof`
+   when you only want to leave the current block/section and keep going. (Inside a *called* subroutine
+   `exit /b 0` is fine — probe p22 confirms the caller continues.)
+2. Inside a parenthesised `( ... )` block, a bare `>` in `>&2` collides with the `&` chain. Put the
+   redirect outside the block (a label) or escape it.
+3. With `setlocal enabledelayedexpansion`, **every `!` in an `echo`'d line is consumed** — including
+   inside a `>>file` redirect. `^!` and a `%BANG%` variable do NOT survive. Write JS/bat payloads that
+   avoid `!` (`===false`, `x===""`) or escape pipes as `^|^|`.
+4. `if not "!VAR:/=!!"=="!VAR!"` does not detect a slash reliably here — use a `for /f delims=/` split.
+
+**Verification performed on this Windows machine (Node v26.15.0, codepage 65001):**
+
+- `--dry-run`: all 7 entries accepted → `done : added=0 removed=1 up-to-date=7 warnings=1 failures=0`;
+  the single warning is the comment line, which is correct (no `<author>/<repo>`).
+- Full run: telemetry disabled, `npx skills update -g` checked 7 sources and updated 1 skill, exit 0.
+- `--help`: unchanged output.
+
+**Do NOT.** Re-introduce a top-level `exit /b` before code that must still run; add `!` to the JS lines
+in `:write_diff_js`; touch the `.sh` file for this bug class.
+
+**State.** Fix verified live; pending merge to `main` and deletion of `fix/ai-vendor-skills-bat-parsing`.
 
 ---
 

@@ -93,12 +93,12 @@ if exist "%LIST%" goto :list_ready
 if not exist "%TEMPLATE%" ( echo ERROR: no template at "%TEMPLATE%" >&2 & exit /b 1 )
 if "%MODE%"=="dry-run-add" (
   echo list   : would create "%LIST%" from vendor-skills.txt ^(empty - add your own entries^)
-  exit /b 0
+  goto :eof
 )
 copy /y "%TEMPLATE%" "%LIST%" >nul
 if errorlevel 1 ( echo ERROR: cannot create "%LIST%" >&2 & exit /b 1 )
 echo list   : created "%LIST%" from vendor-skills.txt - edit it, then re-run
-exit /b 0
+goto :eof
 
 :list_ready
 echo repo   : %REPO%
@@ -152,24 +152,20 @@ goto :eof
 set "L=%~1"
 if not defined L goto :eof
 for /f "tokens=1 delims=#" %%c in ("!L!") do set "L=%%c"
-call :trim "!L!"
+rem trim leading spaces inline: a call :trim here breaks the slash test below
+for /f "tokens=* delims= " %%t in ("!L!") do set "L=%%t"
 if not defined L goto :eof
 rem Must contain '/' and must not start with '-'.
-if "!L:~0,1!"=="-" ( echo WARN: skipping '!L!' - expected ^<author^>/^<repo^> or ^<author^>/^<repo^>@^<skill^> >&2 & set /a WARNED+=1 & goto :eof )
-if not "!L:/=!""==""!L!"" ( echo WARN: skipping '!L!' - expected ^<author^>/^<repo^> or ^<author^>/^<repo^>@^<skill^> >&2 & set /a WARNED+=1 & goto :eof )
+if "!L:~0,1!"=="-" goto :bad_entry
+for /f "tokens=1,* delims=/" %%q in ("!L!") do if not "%%r"=="" goto :entry_ok
+goto :bad_entry
+:entry_ok
 if defined ENTRIES ( set "ENTRIES=!ENTRIES! !L!" ) else ( set "ENTRIES=!L!" )
 goto :eof
 
-:trim
-rem %1 -> trimmed value in RETVAL (leading and trailing spaces removed)
-set "T=%~1"
-for /f "tokens=* delims= " %%t in ("!T!") do set "T=%%t"
-:trim_end
-if not "!T:~-1!"==" " goto :trimp_done
-set "T=!T:~0,-1!"
-goto :trim_end
-:trimp_done
-set "RETVAL=!T!"
+:bad_entry
+echo WARN: skipping '!L!' - expected ^<author^>/^<repo^> or ^<author^>/^<repo^>@^<skill^> >&2
+set /a WARNED+=1
 goto :eof
 
 :apply_row
@@ -202,9 +198,9 @@ rem an @skill suffix selects one skill of a repo already installed and must not 
 >>"%JSFILE%" echo const list=process.argv[2], plan=process.argv[3];
 >>"%JSFILE%" echo const want=new Map();
 >>"%JSFILE%" echo for (const raw of fs.readFileSync(list,"utf8").split(/\r?\n/)) {
->>"%JSFILE%" echo   const t=raw.split("#")[0].trim(); if(!t) continue;
+>>"%JSFILE%" echo   const t=raw.split("#")[0].trim(); if(t==="") continue;
 >>"%JSFILE%" echo   const repo=t.split("@")[0].toLowerCase();
->>"%JSFILE%" echo   if(!want.has(repo)) want.set(repo,[]);
+>>"%JSFILE%" echo   if(want.has(repo)===false) want.set(repo,[]);
 >>"%JSFILE%" echo   want.get(repo).push(t);
 >>"%JSFILE%" echo }
 >>"%JSFILE%" echo let out="";
@@ -217,8 +213,8 @@ rem an @skill suffix selects one skill of a repo already installed and must not 
 >>"%JSFILE%" echo                          .map(s=^>String(s.source).toLowerCase()));
 >>"%JSFILE%" echo   for (const [repo,l] of want) out+=(have.has(repo)?"skip ":"add  ")+l.join(" ")+"\n";
 >>"%JSFILE%" echo   for (const s of inst) {
->>"%JSFILE%" echo     const src=String(s.source||"").toLowerCase();
->>"%JSFILE%" echo     if (src ^&^& !want.has(src)) out+="del   "+s.name+"\n";
+>>"%JSFILE%" echo     const src=String(s.source^|^|"").toLowerCase();
+>>"%JSFILE%" echo     if (src ^&^& want.has(src)===false) out+="del   "+s.name+"\n";
 >>"%JSFILE%" echo   }
 >>"%JSFILE%" echo } catch(e){ console.error("ERROR: could not read installed skills: "+e.message); process.exit(3); }
 >>"%JSFILE%" echo fs.writeFileSync(plan,out);
@@ -236,4 +232,4 @@ echo   -h, --help    this help
 echo.
 echo Telemetry of the skills CLI itself is disabled for every call ^(DISABLE_TELEMETRY=1, DO_NOT_TRACK=1, and
 echo `npx skills config set -g telemetry false`^). See scripts\README.md.
-exit /b %URC%
+exit /b %URC%
