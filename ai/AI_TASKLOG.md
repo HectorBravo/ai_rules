@@ -4,6 +4,7 @@
 
 | Created | Task | Status | Type | Subtasks | Time Spent | Blockers |
 |---------|------|--------|------|----------|------------|----------|
+| 17-12-2026 16:46:57 | [T6: Vendor-skills installer should sync, not re-install](#task-t6-vendor-skills-installer-should-sync-not-re-install) | <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span> | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 0/7 | 0m | none |
 | 17-12-2026 12:08:06 | [T4: `install-vendor-skills.bat` rejects every entry](#task-t4-install-vendor-skillsbat-rejects-every-entry) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 6/6 | 1h 5m | none |
 | 15-12-2026 10:06:29 | [T3: Per-user vendored skills installer](#task-t3-per-user-vendored-skills-installer) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 7/7 | 2h 0m | none |
 | 12-12-2026 20:16:24 | [T2: .bat creates `*.mdph` junk folders](#task-t2-bat-creates-mdph-junk-folders) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 5/5 | 0h 25m | none |
@@ -242,6 +243,61 @@ only the first entry.
 **Current state.** Done and merged: log `3ab8d2c` → code `e878bf4` on the AI branch → merge `86311a9` on `main`;
 this final log commit sits directly on top of the merge, then the AI branch was fast-forwarded onto it and
 deleted locally and on the remote. Nothing further pending; a session reload picks up the newly installed skills.
+
+---
+
+## Task T6: Vendor-skills installer should sync, not re-install
+
+- **Status**: <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span>
+- **Type**: <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span>
+- **Created**: 17-12-2026 16:46:57
+- **Last Updated**: 17-12-2026 16:46:57
+- **Time Spent**: 0m
+- **Branch**: [`feat/ai-vendor-skills-sync`](https://github.com/HectorBravo/ai_rules/tree/feat/ai-vendor-skills-sync)
+- **Commit(s)**: pending
+- **Blockers**: none
+- **Findings & Notes**:
+  - Requirement: the scripts must become idempotent — skip what is already installed, remove what left the user's list, then run `npx skills update -g` and tell the user that command exists. Motivation: `vendor-skills.local.txt` is user-owned and changes far more often than this repo.
+  - **Ponytail decision — NO cache file.** `npx skills list -g --json` already reports the authoritative installed state (`name`, `source`, `status`), so a cached list would be a second source of truth that drifts whenever skills are added/removed by hand outside the script. Deriving state from the CLI = always correct, nothing new to gitignore/clean up.
+  - Granularity is the **repo** (`<author>/<repo>`), matching how `skills` tracks sources; the `@skill` suffix filters within an already-installed repo and must not trigger a re-add of the whole repo.
+  - Removal safety (verified on-host): only skills with a tracked `source` may be removed. The repo's own `hector-*` rules are installed globally but report `source: null` / `status: untracked` — they must never be touched. Proven: `npx skills remove cline-sdk -g -y` removed exactly that one skill, left all four `hector-*` intact, no dangling agent links.
+  - JSON parsing uses **Node**, not `jq`: node/npx is already a hard prerequisite of both scripts, while `jq` is absent on Windows. Zero new dependencies.
+
+### User Confirmations
+
+**Pending (awaiting user response):**
+
+None yet.
+
+**Confirmed (user provided):**
+
+- (17-12-2026 16:45:00) "Make it in a ponytail approach" → minimal design, no extra machinery.
+- (17-12-2026 16:46:00) Skills no longer listed → "Remove them automatically with `npx skills remove <skill> -g -y` — true sync".
+
+### Subtasks / Plan
+
+- [x] Subtask 1 — Verify CLI capabilities (`list -g --json`, `remove <name> -g -y`, `update -g`).
+- [ ] Subtask 2 — Rewrite `scripts/install-vendor-skills.sh` as a sync (diff → add missing → remove stale → update).
+- [ ] Subtask 3 — Port the same behaviour to `scripts/install-vendor-skills.bat`.
+- [ ] Subtask 4 — Update `vendor-skills.txt`, `README.md`, `scripts/README.md` wording.
+- [ ] Subtask 5 — Live-test: idempotent re-run, add-new, remove-stale, dry-run.
+- [ ] Subtask 6 — Commit log + code, push AI branch with `-u`.
+- [ ] Subtask 7 — After merge: final log on main + fast-forward the AI branch.
+
+### Full Context Notes for AI Agents
+
+**CLI facts (verified, skills CLI via `npx --yes skills@latest`):**
+```
+list -g --json      → [{"name","path","scope","agents","source","sourceUrl","sourceType","status"}]
+                      global entries: source = "<author>/<repo>" (GitHub casing), status "tracked";
+                      the repo's own rules install as source=null / status="untracked"  ← never remove these
+remove <name> -g -y → removes ONE skill by its folder name; leaves untracked skills and agent links clean
+update -g           → updates every global skill to latest
+```
+
+**Diff key:** lowercase `<author>/<repo>` taken from the list entry (before `@`) vs. `source` of tracked global skills.
+
+**Current state.** Branch created from `main`; CLI verified; scripts not yet rewritten at this commit. Note T5's row is absent from this branch's Summary because that task lives on `fix/ai-cdpath-script-dir-resolution` (unmerged).
 
 ---
 
