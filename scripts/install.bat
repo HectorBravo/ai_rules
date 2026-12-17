@@ -172,7 +172,7 @@ goto :eof
 :install_skill
 rem %1 = skill folder name, no path
 set "NAME=%~1"
-echo(%NAME%| findstr /r "^\." >nul && goto :eof
+if "!NAME:~0,1!"=="." goto :eof
 if /i "!NAME:~0,%PLEN%!"=="%PREFIX%-" (
   echo WARN: skills\!NAME! already carries the prefix, skipped ^(would become %PREFIX%-!NAME!^)
   set /a WARNED+=1

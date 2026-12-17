@@ -4,10 +4,122 @@
 
 | Created | Task | Status | Type | Subtasks | Time Spent | Blockers |
 |---------|------|--------|------|----------|------------|----------|
+| 17-12-2026 12:08:06 | [T4: `install-vendor-skills.bat` rejects every entry](#task-t4-install-vendor-skillsbat-rejects-every-entry) | <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 0/5 | 0m | none |
 | 15-12-2026 10:06:29 | [T3: Per-user vendored skills installer](#task-t3-per-user-vendored-skills-installer) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 7/7 | 2h 0m | none |
 | 12-12-2026 20:16:24 | [T2: .bat creates `*.mdph` junk folders](#task-t2-bat-creates-mdph-junk-folders) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 5/5 | 0h 25m | none |
 
 > ✅ **2 completed task(s)** — [View completed tasks](#completed-tasks)
+
+---
+
+## Task T4: `install-vendor-skills.bat` rejects every entry
+
+- **Status**: <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span>
+- **Type**: <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span>
+- **Created**: 17-12-2026 12:08:06
+- **Last Updated**: 17-12-2026 13:05:00
+- **Time Spent**: 0h 55m
+- **Branch**: [`fix/ai-fix-vendor-skills-entry-validation`](https://github.com/HectorBravo/ai_rules/tree/fix/ai-fix-vendor-skills-entry-validation)
+- **Commit(s)**: pending
+- **Blockers**: none
+- **Findings & Notes**:
+  - Reproduced with `scripts\install-vendor-skills.bat --dry-run`: all 7 entries of
+    `vendor-skills.local.txt` reported `WARN: skipping '<entry>' - expected <author>/<repo>...`,
+    `NOTE: no entries`, `done : added=0 warnings=7 failures=0`. **The symlink is NOT the cause** —
+    `vendor-skills.local.txt` here is a Windows symlink to `..\configs\ai_rules\vendor-skills.local.txt`,
+    but `for /f usebackq` and `if exist` both follow it correctly (the file was read; entries parsed).
+  - **Bug 1 (why nothing installed)** — `install-vendor-skills.bat:105`
+    `echo(!ENTRY!| findstr /r "/" >nul || ( ...reject... )`. Inside a block/`||` compound the bare `/`
+    pattern is mangled by cmd's block parser → `findstr` fails with **error in the command line** and
+    exits **2**, so `||` always fires. Proven: standalone `echo vercel-labs/skills@find-skills| findstr /r "/" >nul`
+    → rc=0; the same inside a called label's multi-line `||` block → reject block runs + FINDSTR error.
+  - **Bug 2** — `--list <file>` never worked: `shift&set "LIST=%~1"` shifted *before* reading `%~1`, so
+    LIST stayed empty and the file name fell through to `unknown argument`. Fixed with a multi-line block
+    (`set LIST=%~2` + two shifts). Note `set "LIST=%~2"` is still wrong — parameter substitution happens at
+    parse time, so the quoted form never re-expands; use unquoted `set LIST=%~2`.
+  - **Bug 3** — `call npx --yes skills@latest ...` mis-reported every successful install as
+    `ERROR: failed to add <entry>` (exit 1) and aborted the rest of the batch. `skills` is a CLI, not an
+    npm script; without `--` npm takes the run-script path (`npm notice run npx` / `run "add-skill"`).
+    Fixed with `npx --yes -- skills@latest ...`.
+  - **Bug 4 (found in `install.bat`, same class as Bug 1)** — line 175
+    `echo(%NAME%| findstr /r "^\.\" >nul && goto :eof` misbehaves inside the called label, so **every**
+    skill folder was skipped during install. Verified: before fix dry-run listed 0 skills; after fix all 4.
+  - `install.bat:64` prefix check (`echo(%PREFIX%| findstr /r "^[A-Za-z0-9][A-Za-z0-9._-]*$" >nul ||`)
+    was tested with a valid prefix and does **not** false-positive — left unchanged.
+  - Unix counterparts are correct and **left untouched**: `install-vendor-skills.sh:107`
+    `case "$entry" in */*)`, `install.sh:114` `case "$base" in .*) continue ;;`.
+
+### User Confirmations
+
+**Pending (awaiting user response):**
+
+- None yet.
+
+**Confirmed (user provided):**
+
+- 17-12-2026 12:58:00 "I don't need the continue folder as I stopped using that plugin" → do not repair
+  the broken `~/.continue/skills` link chain; leave it alone.
+
+### Subtasks / Plan
+
+- [x] Subtask 1 — Fix `install-vendor-skills.bat` `:add_entry`: replaced pipe+findstr+`||` validation with
+      findstr-free substring tests (`!ENTRY:/=!` for `/`, reject leading `-`).
+- [x] Subtask 2 — Fix `install.bat` `:install_skill`: replaced the broken `findstr /r "^."` guard with a
+      native dot-prefix test.
+- [x] Subtask 3 — Verify `.bat --dry-run` lists all 7 entries with `added=7 warnings=0`; negative cases
+      (`noSlashHere`, `-dry-run`, `--force`) still rejected, whitespace/tab-padded valid entries accepted.
+- [x] Subtask 4 — Live run: `added=7 warnings=0 failures=0`, exit 0; all 7 skills present in
+      `%USERPROFILE%\.agents\skills`.
+- [x] Subtask 5 — Regression-check `install.bat --dry-run`: 3 rules + 4 skills listed, `would_copy=3`.
+- [ ] Subtask 6 — Commit log-before-push and push the branch.
+
+### Full Context Notes for AI Agents
+
+> **Purpose**: self-contained knowledge base to resume/restart without other context.
+
+**Repo**: `https://github.com/HectorBravo/ai_rules`. Base branch `main`. Working dir
+`D:\Repos\ai_rules`. Windows PowerShell (non-admin). Node v26.15.0, `npx` on PATH.
+
+**Files changed** (final state)
+- `scripts/install-vendor-skills.bat` — `--list` parsing block; telemetry + add calls now use
+  `npx --yes -- skills@latest`; `:add_entry` validation rewritten with `:add_entry_bad` /
+  `:add_entry_ok` labels.
+- `scripts/install.bat` — `:install_skill` dot-prefix guard replaced with
+  `if "!NAME:~0,1!"=="." goto :eof`.
+- NOT changed (deliberately): both `.sh` files, `install.bat:64` prefix regex.
+
+**cmd gotchas that caused the bugs**
+1. Never use `echo(x| findstr <pat> >nul && | || (...)`: inside a parenthesized block or called-label
+   compound, cmd's parser corrupts the pattern (bare `/` → invalid switch → rc=2) and the
+   pipe+conditional combination mis-evaluates.
+2. Inside one line, `set "V=%~2"` does not re-expand `%~2`, and a later `!V!` on that same line reflects
+   the pre-`set` value. Use multi-line blocks with unquoted `set V=%~2` + `if not defined V`.
+3. An `if A (..) else if B (..) else (..)` chain mis-evaluates here — prefer separate
+   `if ... goto :label` lines.
+4. Proven-safe validation form: `if not "!V:/=!"=="!V!"` (substring test, no subprocess).
+
+**npx invocation**: `skills` ships bins `skills` + `add-skill`. Always invoke as
+`npx --yes -- skills@latest <cmd>`; the missing `--` makes npm treat it as a run-script and return 1.
+The `<nul` redirect stays load-bearing (the CLI reads stdin and would swallow the list; see T3).
+
+**Validation semantics preserved**: accept when the entry contains `/`; otherwise
+`WARN: skipping '<entry>' - expected <author>/<repo> or <author>/<repo>@<skill>` + `WARNED+=1`.
+Leading `-` rejected so a malformed line can never be read as an option by the CLI.
+
+**Exit codes**: 0 ok incl. warnings | 1 prerequisite/config error | 2 add failure. Counters:
+`ADDED`, `WARNED`, `FAILED`, `N`.
+
+**Known-good output after fix** — dry-run: 7 × `  + npx skills add <entry> -g -y` then
+`done   : added=7 warnings=0 failures=0`; live run identical but with `skill N:` lines and exit 0.
+
+**Environment quirk (user's machine, NOT a script bug, do not "fix")**: `~/.continue/skills` is a junction
+to `D:\Repos\configs\continue\skills`, itself a symlink to `..\AI\skills`, which does not exist → the CLI
+logs `ENOTDIR ... mkdir '~\.continue\skills'`. User has stopped using Continue and declined changes here.
+
+**Cleanup**: scratch harnesses in `C:\Users\Public\probe*.bat` + `ivt-list.txt`; delete at task end. Never
+leave a copy of a script inside `scripts/`, and never write stray files into the repo root.
+
+**Current state**: both `.bat` fixes applied and verified live; `.sh` untouched; next = Subtask 6.
 
 ---
 

@@ -30,7 +30,13 @@ set "DO_NOT_TRACK=1"
 :parse
 set "A=%~1"
 if "%A%"=="" goto :parsed
-if /i "%A%"=="--list"    shift&set "LIST=%~1"&if "!LIST!"=="" ( echo ERROR: --list needs a file >&2 & exit /b 1 )&shift&goto :parse
+if /i "%A%"=="--list" (
+  set LIST=%~2
+  if not defined LIST ( echo ERROR: --list needs a file >&2 & exit /b 1 )
+  shift
+  shift
+  goto :parse
+)
 if /i "%A%"=="--dry-run" set "MODE=dry-run-add"&shift&goto :parse
 if /i "%A%"=="-h"        set "URC=0"&goto :usage
 if /i "%A%"=="--help"    set "URC=0"&goto :usage
@@ -65,7 +71,7 @@ echo telemetry: would set DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 and run: npx skills
 goto :telemetry_done
 
 :telemetry_apply
->nul 2>&1 call npx --yes skills@latest config set -g telemetry false
+>nul 2>&1 call npx --yes -- skills@latest config set -g telemetry false
 if errorlevel 1 (
   echo WARN: could not write the global skills config - env vars still disable it >&2
   set /a WARNED+=1
@@ -102,15 +108,20 @@ set "ENTRY=%~1"
 for /f "tokens=1* delims=	" %%a in ("!ENTRY!") do set "ENTRY=%%a"
 for /f "tokens=* delims= " %%a in ("!ENTRY!") do set "ENTRY=%%a"
 if "!ENTRY!"=="" goto :eof
-echo(!ENTRY!| findstr /r "/" >nul || (
-  echo WARN: skipping '!ENTRY!' - expected ^<author^>/^<repo^> or ^<author^>/^<repo^>@^<skill^>
-  set /a WARNED+=1
-  goto :eof
-)
+rem Must contain '/' and must not start with '-'.
+if "!ENTRY:~0,1!"=="-" goto :add_entry_bad
+if not "!ENTRY:/=!"=="!ENTRY!" goto :add_entry_ok
+
+:add_entry_bad
+echo WARN: skipping '!ENTRY!' - expected ^<author^>/^<repo^> or ^<author^>/^<repo^>@^<skill^>
+set /a WARNED+=1
+goto :eof
+
+:add_entry_ok
 set /a N+=1, ADDED+=1
 if "%MODE%"=="dry-run-add" ( echo   + npx skills add !ENTRY! -g -y & goto :eof )
 echo skill !N!: npx skills add !ENTRY! -g -y
-call npx --yes skills@latest add "!ENTRY!" -g -y <nul
+call npx --yes -- skills@latest add "!ENTRY!" -g -y <nul
 if errorlevel 1 ( echo ERROR: failed to add !ENTRY! >&2 & set /a FAILED+=1 )
 goto :eof
 
