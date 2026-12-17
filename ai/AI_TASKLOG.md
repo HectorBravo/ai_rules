@@ -4,7 +4,7 @@
 
 | Created | Task | Status | Type | Subtasks | Time Spent | Blockers |
 |---------|------|--------|------|----------|------------|----------|
-| 17-12-2026 16:46:57 | [T6: Vendor-skills installer should sync, not re-install](#task-t6-vendor-skills-installer-should-sync-not-re-install) | <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span> | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 0/7 | 0m | none |
+| 17-12-2026 16:46:57 | [T6: Vendor-skills installer should sync, not re-install](#task-t6-vendor-skills-installer-should-sync-not-re-install) | <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span> | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 5/7 | 0h 10m | none |
 | 17-12-2026 12:08:06 | [T4: `install-vendor-skills.bat` rejects every entry](#task-t4-install-vendor-skillsbat-rejects-every-entry) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 6/6 | 1h 5m | none |
 | 15-12-2026 10:06:29 | [T3: Per-user vendored skills installer](#task-t3-per-user-vendored-skills-installer) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 7/7 | 2h 0m | none |
 | 12-12-2026 20:16:24 | [T2: .bat creates `*.mdph` junk folders](#task-t2-bat-creates-mdph-junk-folders) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 5/5 | 0h 25m | none |
@@ -251,8 +251,8 @@ deleted locally and on the remote. Nothing further pending; a session reload pic
 - **Status**: <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span>
 - **Type**: <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span>
 - **Created**: 17-12-2026 16:46:57
-- **Last Updated**: 17-12-2026 16:46:57
-- **Time Spent**: 0m
+- **Last Updated**: 17-12-2026 16:51:56
+- **Time Spent**: 0h 10m
 - **Branch**: [`feat/ai-vendor-skills-sync`](https://github.com/HectorBravo/ai_rules/tree/feat/ai-vendor-skills-sync)
 - **Commit(s)**: pending
 - **Blockers**: none
@@ -277,10 +277,10 @@ None yet.
 ### Subtasks / Plan
 
 - [x] Subtask 1 — Verify CLI capabilities (`list -g --json`, `remove <name> -g -y`, `update -g`).
-- [ ] Subtask 2 — Rewrite `scripts/install-vendor-skills.sh` as a sync (diff → add missing → remove stale → update).
-- [ ] Subtask 3 — Port the same behaviour to `scripts/install-vendor-skills.bat`.
-- [ ] Subtask 4 — Update `vendor-skills.txt`, `README.md`, `scripts/README.md` wording.
-- [ ] Subtask 5 — Live-test: idempotent re-run, add-new, remove-stale, dry-run.
+- [x] Subtask 2 — Rewrite `scripts/install-vendor-skills.sh` as a sync (diff → add missing → remove stale → update).
+- [x] Subtask 3 — Port the same behaviour to `scripts/install-vendor-skills.bat`.
+- [x] Subtask 4 — Update `vendor-skills.txt`, `README.md`, `scripts/README.md` wording.
+- [x] Subtask 5 — Live-test: idempotent re-run, add-new, remove-stale, dry-run.
 - [ ] Subtask 6 — Commit log + code, push AI branch with `-u`.
 - [ ] Subtask 7 — After merge: final log on main + fast-forward the AI branch.
 
@@ -297,7 +297,25 @@ update -g           → updates every global skill to latest
 
 **Diff key:** lowercase `<author>/<repo>` taken from the list entry (before `@`) vs. `source` of tracked global skills.
 
-**Current state.** Branch created from `main`; CLI verified; scripts not yet rewritten at this commit. Note T5's row is absent from this branch's Summary because that task lives on `fix/ai-cdpath-script-dir-resolution` (unmerged).
+**Implemented.** Both scripts now: read installed state from `npx skills list -g --json`, add only missing
+entries, remove tracked skills whose repo left the list, then run `npx skills update -g` and print the
+reminder. New flag `--no-update`. Diff keyed on lowercase `<author>/<repo>`; `@skill` suffixes are grouped
+under their repo so they never re-add an installed repo.
+
+**Verified live (bash).** Idempotent re-run → `added=0 removed=0 up-to-date=7`, count unchanged at 18.
+Stale-removal test with a 2-entry list → `removed=12`, and all four `hector-*` (source=null) survived.
+Restore run → back to 18. Full run with update → `Updated 1 skill(s)`, exit 0. Edge cases: `--help`,
+bad arg → exit 1, empty list → NOTE + exit 0, malformed entry → WARN counted, CDPATH-safe from `/tmp`.
+
+**Verified (Windows).** cmd.exe cannot run here, so the `.bat` was validated structurally instead: pure CRLF
+(`.gitattributes` `eol=crlf`), and the embedded Node diff program extracted from the batch echoes and run
+under Linux node — `node --check` passes and it produces a plan identical to bash (7 skip / 0 add / 0 del).
+**Still needs one real Windows run before trusting it.**
+
+**Two bugs found and fixed while testing.**
+1. Dry-run printed each action twice (own label + `run_skills` echo) — labels removed, `run_skills` prints.
+2. The `.bat` treated the list's first comment line as an entry: `for /f` default `eol=;` lets `#` lines
+   through. Fixed in the shared JS (`raw.split("#")[0]`) so both scripts filter comments identically. Note T5's row is absent from this branch's Summary because that task lives on `fix/ai-cdpath-script-dir-resolution` (unmerged).
 
 ---
 

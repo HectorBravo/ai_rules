@@ -27,7 +27,7 @@ script. Exit codes: `0` ok (warnings possible) · `1` config error · `2` copy f
 
 Different mechanism from install/backup: the **skills CLI** (`npx skills`) installs these, they are
 **not prefixed**, and each user keeps their own curated list. Same pattern as `.env`: a tracked template
-plus a git-ignored local file, both in the **repo root**. First install, or refresh after the repo changes.
+plus a git-ignored local file, both in the **repo root**. The scripts **sync** that list — safe to re-run.
 
 | what | where |
 |---|---|
@@ -39,16 +39,26 @@ repo; `#` starts a comment (inline too). Each entry runs `npx skills add <entry>
 `-y` never ask).
 
 ```bash
-scripts/install-vendor-skills.sh --dry-run    # show the commands, install nothing
-scripts/install-vendor-skills.sh              # install every entry of your list
+scripts/install-vendor-skills.sh --dry-run    # show the plan, change nothing
+scripts/install-vendor-skills.sh              # sync: add missing, remove stale, then update
 ```
 ```bat
 scripts\install-vendor-skills.bat --dry-run
 scripts\install-vendor-skills.bat
 ```
 
-- **Updating is not part of these scripts**: once installed, update with the skills CLI directly —
-  `npx skills update -g -y` (`-y` only skips the confirmation prompt; `-g` = globally installed skills).
+**What a run does** (idempotent — re-running changes nothing):
+
+1. reads what is installed from `npx skills list -g --json` — **no cache file**; the CLI is the single
+   source of truth, so the plan stays correct even if you install or remove skills by hand;
+2. adds only the entries that are not installed yet (keyed on `<author>/<repo>`, case-insensitive, because
+   that is how `skills` tracks sources — an `@skill` suffix selects one skill of a repo already installed);
+3. removes tracked skills whose `<author>/<repo>` left your list (`npx skills remove <name> -g -y`).
+   Skills with no source — e.g. this repo's own rules — are **never** removed;
+4. runs `npx skills update -g` so everything listed is at its latest version, then prints the reminder.
+
+Flags: `--list <f>` another list file · `--dry-run` plan only · `--no-update` skip step 4 · `-h`.
+Exit codes: `0` ok (warnings possible) · `1` prerequisite/config error · `2` add or remove failure.
 - **Prerequisite**: `npx` must exist — Windows: Node.js from nodejs.org (web installer); Linux/macOS:
   `sudo apt update && sudo apt install nodejs npm -y`. The script never installs anything; it exits `1`
   with those instructions when `npx` is missing. The `skills` CLI itself needs no install — `npx` fetches
@@ -58,8 +68,9 @@ scripts\install-vendor-skills.bat
   environment of every call, plus `npx skills config set -g telemetry false` (writes
   `~/.config/skills/config.yaml` / `%USERPROFILE%\.config\skills\config.yaml`).
   Source: <https://github.com/vercel-labs/skills/blob/main/docs/troubleshooting.md#telemetry>.
-- **Nothing is deleted**: dropping an entry from the list leaves that skill installed; remove it by hand
-  (`npx skills remove <name> -g`).
+- **Deleting**: dropping an entry from the list removes that skill on the next run (step 3 above). To keep a
+  skill without listing it, install it by hand — untracked skills are never removed. Update any time with
+  `npx skills update -g` (`-y` only skips the confirmation prompt).
 - Flags: `--dry-run`, `--list <file>` (another list), `-h`. Exit codes: `0` ok · `1` missing
   `npx`/bad flag/template · `2` an add failed.
 
