@@ -19,8 +19,8 @@
 # Exit codes: 0 ok (warnings included) | 1 prerequisite/config error | 2 add failure
 set -uo pipefail
 
-SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-REPO=$(cd -- "$SCRIPT_DIR/.." && pwd)
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+REPO=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
 MODE=add                      # add | dry-run-add
 LIST=""
 
