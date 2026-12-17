@@ -73,12 +73,12 @@ Skills from other vendors are installed by the **skills CLI** through `scripts/i
 (repo root) is copied to your git-ignored `vendor-skills.local.txt`.
 
 ```bash
-scripts/install-vendor-skills.sh --dry-run   # Linux, macOS — show the commands first
-scripts/install-vendor-skills.sh             # install every entry of your list (also refreshes)
+scripts/install-vendor-skills.sh --dry-run   # Linux, macOS — show the plan first
+scripts/install-vendor-skills.sh             # sync your list (idempotent, safe to re-run)
 ```
 ```bat
 scripts\install-vendor-skills.bat --dry-run  :: Windows — see the plan first
-scripts\install-vendor-skills.bat            :: install every entry of your list (also refreshes)
+scripts\install-vendor-skills.bat            :: sync your list (idempotent, safe to re-run)
 ```
 
 - Requires `npx`: Windows → Node.js from nodejs.org; Linux/macOS → `sudo apt update && sudo apt install
@@ -86,13 +86,16 @@ scripts\install-vendor-skills.bat            :: install every entry of your list
 - Your list: `vendor-skills.local.txt` (created from `vendor-skills.txt` on first run). One entry per line —
   `<author>/<repo>@<skill>` for one skill, `<author>/<repo>` for all of them; each runs
   `npx skills add <entry> -g -y`.
-- **Update your vendored skills** any time with the skills CLI directly (the scripts do not update):
+- **The scripts sync, they don't re-install**: what is already installed is skipped, tracked skills that
+  left your list are removed, and the run ends with `npx skills update -g`. Installed state is read from
+  `npx skills list -g --json` — no cache file, so it stays correct if you install by hand.
+- **Update your vendored skills** any time with the skills CLI directly:
   `npx skills update -g -y` — `-y` just skips the confirmation prompt, so plain `npx skills update -g` works too.
 - **Telemetry disabled** refers to the **skills CLI's own** usage telemetry and security audits
   (`DISABLE_TELEMETRY=1`, `DO_NOT_TRACK=1`, and `npx skills config set -g telemetry false`) — see the
   [skills troubleshooting page](https://github.com/vercel-labs/skills/blob/main/docs/troubleshooting.md#telemetry).
-- These skills keep their upstream names (no prefix) and are **never** touched by install/backup; removing
-  an entry never deletes anything. Details: `scripts/README.md`.
+- These skills keep their upstream names (no prefix) and are **never** touched by install/backup. Details:
+  `scripts/README.md`.
 
 ## Nothing is deleted
 
