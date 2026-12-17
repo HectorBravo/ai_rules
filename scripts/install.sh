@@ -13,8 +13,8 @@
 set -uo pipefail
 shopt -s nullglob
 
-SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-REPO=$(cd -- "$SCRIPT_DIR/.." && pwd)
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+REPO=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
 SCRIPT_VERSION=1
 MODE=install                 # install | dry-run
 

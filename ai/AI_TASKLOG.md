@@ -4,6 +4,7 @@
 
 | Created | Task | Status | Type | Subtasks | Time Spent | Blockers |
 |---------|------|--------|------|----------|------------|----------|
+| 17-12-2026 16:28:22 | [T5: Linux `.sh` scripts break when CDPATH is set](#task-t5-linux-sh-scripts-break-when-cdpath-is-set) | <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 5/5 | 0h 5m | none |
 | 17-12-2026 12:08:06 | [T4: `install-vendor-skills.bat` rejects every entry](#task-t4-install-vendor-skillsbat-rejects-every-entry) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 6/6 | 1h 5m | none |
 | 15-12-2026 10:06:29 | [T3: Per-user vendored skills installer](#task-t3-per-user-vendored-skills-installer) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 7/7 | 2h 0m | none |
 | 12-12-2026 20:16:24 | [T2: .bat creates `*.mdph` junk folders](#task-t2-bat-creates-mdph-junk-folders) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 5/5 | 0h 25m | none |
@@ -242,6 +243,67 @@ only the first entry.
 **Current state.** Done and merged: log `3ab8d2c` → code `e878bf4` on the AI branch → merge `86311a9` on `main`;
 this final log commit sits directly on top of the merge, then the AI branch was fast-forwarded onto it and
 deleted locally and on the remote. Nothing further pending; a session reload picks up the newly installed skills.
+
+---
+
+## Task T5: Linux `.sh` scripts break when CDPATH is set
+
+- **Status**: <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span>
+- **Type**: <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span>
+- **Created**: 17-12-2026 16:28:22
+- **Last Updated**: 17-12-2026 16:30:19
+- **Time Spent**: 0h 5m
+- **Branch**: [`fix/ai-cdpath-script-dir-resolution`](https://github.com/HectorBravo/ai_rules/tree/fix/ai-cdpath-script-dir-resolution)
+- **Commit(s)**: [f13c2f8](https://github.com/HectorBravo/ai_rules/commit/f13c2f8) (log before push), [5108713](https://github.com/HectorBravo/ai_rules/commit/5108713) (code)
+- **Blockers**: none
+- **Findings & Notes**:
+  - Reported symptom (Linux): `install-vendor-skills.sh: line 23: cd: $'/home/<user>/repos/<repo>/scripts\n/home/<user>/repos/<repo>/scripts/..': No such file or directory` then `ERROR: no template at /vendor-skills.txt`.
+  - Root cause: the user's shell exports `CDPATH=.:/home/<user>/repos:...`. The idiom `SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)` is **not CDPATH-safe**: when the relative dir (`scripts`) matches both a `CDPATH` entry and itself, bash prints the resolved directory **twice**, so `SCRIPT_DIR` captures `"/…/scripts\n/…/scripts"` (two lines). Line 23 then receives that embedded newline as one argument → `cd` fails → `REPO=""` → `TEMPLATE=/vendor-skills.txt`, `LIST=/vendor-skills.local.txt`.
+  - Same broken idiom in all three scripts: `install.sh:16-17`, `backup.sh:17-18`, `install-vendor-skills.sh:22-23`. `.bat` twins are immune (`%~dp0` has no path-search concept).
+  - Fix: prefix the `cd` inside command substitution with an inline empty assignment — `$(CDPATH= cd -- … && pwd)` — so path search is disabled for that one builtin call without touching the caller's environment. Proven on-host against relative, `./`, absolute and cross-directory invocations.
+  - Push auth on this host: HTTPS has no credentials (`~/.netrc` absent, `~/.git-credentials` empty) → `could not read Username for 'https://github.com'`. **SSH works** — pushed with the explicit SSH URL instead of changing the repo's remote: `git push -u git@github.com:<user>/<repo>.git <branch>`. Note this leaves the branch tracking that SSH URL (harmless; both remotes are the same repo).
+
+### User Confirmations
+
+**Pending (awaiting user response):**
+
+None yet.
+
+**Confirmed (user provided):**
+
+None yet.
+
+### Subtasks / Plan
+
+- [x] Subtask 1 — Reproduce + prove root cause (`CDPATH` duplicate `cd` output).
+- [x] Subtask 2 — Fix `install-vendor-skills.sh` (`CDPATH= cd`).
+- [x] Subtask 3 — Fix `install.sh` + `backup.sh` (same idiom).
+- [x] Subtask 4 — Live-verify: dry-run + real run from repo root and from another cwd.
+- [x] Subtask 5 — Commit log, push code to AI branch with `-u`.
+
+### Full Context Notes for AI Agents
+
+**Failing code (all three scripts, top of file):**
+```bash
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)   # BROKEN under CDPATH
+REPO=$(cd -- "$SCRIPT_DIR/.." && pwd)                             # dies: arg has \n inside
+```
+**Fixed:**
+```bash
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+REPO=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
+```
+
+**Proof (host bash 5.2.21, `CDPATH=.:/home/<user>/repos:...`):**
+- `SD=$(cd -- "scripts" ; pwd)` → `[…/scripts\n…/scripts]` (two lines).
+- `SD=$(CDPATH= cd -- "scripts" && pwd)` → one line. Suppressing stderr also works but hides real errors; the inline `CDPATH=` is preferred.
+
+**Environment quirk.** The user keeps a persistent `CDPATH` (includes `.` and repo parents) — any future script in this repo that resolves paths with `cd` must be written CDPATH-safe the same way.
+
+**Current state.** Fix applied to all three scripts; verified live under the real `CDPATH` — dry-run and a full
+real install (`added=7 warnings=0 failures=0`) from repo root, from `/tmp` via absolute path, and from inside
+`scripts/`; `install.sh --dry-run` / `backup.sh --dry-run` both exit 0 with correct `repo :` line. Awaiting merge;
+final log update (status `done`, real hashes) happens after the merge per Rule 4.
 
 ---
 
