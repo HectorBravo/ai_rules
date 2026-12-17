@@ -254,13 +254,14 @@ deleted locally and on the remote. Nothing further pending; a session reload pic
 - **Last Updated**: 17-12-2026 16:30:19
 - **Time Spent**: 0h 5m
 - **Branch**: [`fix/ai-cdpath-script-dir-resolution`](https://github.com/HectorBravo/ai_rules/tree/fix/ai-cdpath-script-dir-resolution)
-- **Commit(s)**: pending
+- **Commit(s)**: [f13c2f8](https://github.com/HectorBravo/ai_rules/commit/f13c2f8) (log before push), [5108713](https://github.com/HectorBravo/ai_rules/commit/5108713) (code)
 - **Blockers**: none
 - **Findings & Notes**:
   - Reported symptom (Linux): `install-vendor-skills.sh: line 23: cd: $'/home/<user>/repos/<repo>/scripts\n/home/<user>/repos/<repo>/scripts/..': No such file or directory` then `ERROR: no template at /vendor-skills.txt`.
   - Root cause: the user's shell exports `CDPATH=.:/home/<user>/repos:...`. The idiom `SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)` is **not CDPATH-safe**: when the relative dir (`scripts`) matches both a `CDPATH` entry and itself, bash prints the resolved directory **twice**, so `SCRIPT_DIR` captures `"/…/scripts\n/…/scripts"` (two lines). Line 23 then receives that embedded newline as one argument → `cd` fails → `REPO=""` → `TEMPLATE=/vendor-skills.txt`, `LIST=/vendor-skills.local.txt`.
   - Same broken idiom in all three scripts: `install.sh:16-17`, `backup.sh:17-18`, `install-vendor-skills.sh:22-23`. `.bat` twins are immune (`%~dp0` has no path-search concept).
   - Fix: prefix the `cd` inside command substitution with an inline empty assignment — `$(CDPATH= cd -- … && pwd)` — so path search is disabled for that one builtin call without touching the caller's environment. Proven on-host against relative, `./`, absolute and cross-directory invocations.
+  - Push auth on this host: HTTPS has no credentials (`~/.netrc` absent, `~/.git-credentials` empty) → `could not read Username for 'https://github.com'`. **SSH works** — pushed with the explicit SSH URL instead of changing the repo's remote: `git push -u git@github.com:<user>/<repo>.git <branch>`. Note this leaves the branch tracking that SSH URL (harmless; both remotes are the same repo).
 
 ### User Confirmations
 
