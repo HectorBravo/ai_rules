@@ -4,13 +4,13 @@
 
 | Created | Task | Status | Type | Subtasks | Time Spent | Blockers |
 |---------|------|--------|------|----------|------------|----------|
-| 17-12-2026 16:46:57 | [T6: Vendor-skills installer should sync, not re-install](#task-t6-vendor-skills-installer-should-sync-not-re-install) | <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span> | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 5/7 | 0h 10m | none |
-| 17-12-2026 16:28:22 | [T5: Linux `.sh` scripts break when CDPATH is set](#task-t5-linux-sh-scripts-break-when-cdpath-is-set) | <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 5/5 | 0h 5m | none |
+| 17-12-2026 16:46:57 | [T6: Vendor-skills installer should sync, not re-install](#task-t6-vendor-skills-installer-should-sync-not-re-install) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 5/7 | 0h 10m | none |
+| 17-12-2026 16:28:22 | [T5: Linux `.sh` scripts break when CDPATH is set](#task-t5-linux-sh-scripts-break-when-cdpath-is-set) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 5/5 | 0h 5m | none |
 | 17-12-2026 12:08:06 | [T4: `install-vendor-skills.bat` rejects every entry](#task-t4-install-vendor-skillsbat-rejects-every-entry) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 6/6 | 1h 5m | none |
 | 15-12-2026 10:06:29 | [T3: Per-user vendored skills installer](#task-t3-per-user-vendored-skills-installer) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 7/7 | 2h 0m | none |
 | 12-12-2026 20:16:24 | [T2: .bat creates `*.mdph` junk folders](#task-t2-bat-creates-mdph-junk-folders) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span> | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 5/5 | 0h 25m | none |
 
-> ✅ **3 completed task(s)** — [View completed tasks](#completed-tasks)
+> ✅ **5 completed task(s)** — [View completed tasks](#completed-tasks)
 
 ---
 
@@ -249,13 +249,13 @@ deleted locally and on the remote. Nothing further pending; a session reload pic
 
 ## Task T6: Vendor-skills installer should sync, not re-install
 
-- **Status**: <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span>
+- **Status**: <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span>
 - **Type**: <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span>
 - **Created**: 17-12-2026 16:46:57
-- **Last Updated**: 17-12-2026 16:51:56
-- **Time Spent**: 0h 10m
-- **Branch**: [`feat/ai-vendor-skills-sync`](https://github.com/HectorBravo/ai_rules/tree/feat/ai-vendor-skills-sync)
-- **Commit(s)**: pending
+- **Last Updated**: 17-12-2026 17:02:14
+- **Time Spent**: 0h 25m
+- **Branch**: [`feat/ai-vendor-skills-sync`](https://github.com/HectorBravo/ai_rules/tree/feat/ai-vendor-skills-sync) — merged into `main` (merge [3fbd15c](https://github.com/HectorBravo/ai_rules/commit/3fbd15c)) and deleted locally + on the remote
+- **Commit(s)**: [c7467a1](https://github.com/HectorBravo/ai_rules/commit/c7467a1) (log before push), [68088d4](https://github.com/HectorBravo/ai_rules/commit/68088d4) (code)
 - **Blockers**: none
 - **Findings & Notes**:
   - Requirement: the scripts must become idempotent — skip what is already installed, remove what left the user's list, then run `npx skills update -g` and tell the user that command exists. Motivation: `vendor-skills.local.txt` is user-owned and changes far more often than this repo.
@@ -282,8 +282,8 @@ None yet.
 - [x] Subtask 3 — Port the same behaviour to `scripts/install-vendor-skills.bat`.
 - [x] Subtask 4 — Update `vendor-skills.txt`, `README.md`, `scripts/README.md` wording.
 - [x] Subtask 5 — Live-test: idempotent re-run, add-new, remove-stale, dry-run.
-- [ ] Subtask 6 — Commit log + code, push AI branch with `-u`.
-- [ ] Subtask 7 — After merge: final log on main + fast-forward the AI branch.
+- [x] Subtask 6 — Commit log + code, push AI branch with `-u`.
+- [x] Subtask 7 — After merge: final log on main + fast-forward the AI branch.
 
 ### Full Context Notes for AI Agents
 
@@ -323,12 +323,12 @@ under Linux node — `node --check` passes and it produces a plan identical to b
 
 ## Task T5: Linux `.sh` scripts break when CDPATH is set
 
-- **Status**: <span style="background-color:#0969da;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">in_progress</span>
+- **Status**: <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">done</span>
 - **Type**: <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span>
 - **Created**: 17-12-2026 16:28:22
-- **Last Updated**: 17-12-2026 16:30:19
+- **Last Updated**: 17-12-2026 17:02:14
 - **Time Spent**: 0h 5m
-- **Branch**: [`fix/ai-cdpath-script-dir-resolution`](https://github.com/HectorBravo/ai_rules/tree/fix/ai-cdpath-script-dir-resolution)
+- **Branch**: [`fix/ai-cdpath-script-dir-resolution`](https://github.com/HectorBravo/ai_rules/tree/fix/ai-cdpath-script-dir-resolution) — merged into `main` (merge [51dc506](https://github.com/HectorBravo/ai_rules/commit/51dc506)) and deleted locally + on the remote
 - **Commit(s)**: [f13c2f8](https://github.com/HectorBravo/ai_rules/commit/f13c2f8) (log before push), [5108713](https://github.com/HectorBravo/ai_rules/commit/5108713) (code)
 - **Blockers**: none
 - **Findings & Notes**:
@@ -356,8 +356,8 @@ None yet.
 - [x] Subtask 3 — Port the same behaviour to `scripts/install-vendor-skills.bat`.
 - [x] Subtask 4 — Update `vendor-skills.txt`, `README.md`, `scripts/README.md` wording.
 - [x] Subtask 5 — Live-test: idempotent re-run, add-new, remove-stale, dry-run.
-- [ ] Subtask 6 — Commit log + code, push AI branch with `-u`.
-- [ ] Subtask 7 — After merge: final log on main + fast-forward the AI branch.
+- [x] Subtask 6 — Commit log + code, push AI branch with `-u`.
+- [x] Subtask 7 — After merge: final log on main + fast-forward the AI branch.
 
 ### Full Context Notes for AI Agents
 
@@ -431,10 +431,10 @@ REPO=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
 
 **Environment quirk.** The user keeps a persistent `CDPATH` (includes `.` and repo parents) — any future script in this repo that resolves paths with `cd` must be written CDPATH-safe the same way.
 
-**Current state.** Fix applied to all three scripts; verified live under the real `CDPATH` — dry-run and a full
+**Current state.** Done and merged. Fix applied to all three scripts; verified live under the real `CDPATH` — dry-run and a full
 real install (`added=7 warnings=0 failures=0`) from repo root, from `/tmp` via absolute path, and from inside
-`scripts/`; `install.sh --dry-run` / `backup.sh --dry-run` both exit 0 with correct `repo :` line. Awaiting merge;
-final log update (status `done`, real hashes) happens after the merge per Rule 4.
+`scripts/`; `install.sh --dry-run` / `backup.sh --dry-run` both exit 0 with correct `repo :` line. Merged into
+`main` (merge [51dc506](https://github.com/HectorBravo/ai_rules/commit/51dc506)); branch deleted locally and on the remote.
 
 ---
 
@@ -442,9 +442,12 @@ final log update (status `done`, real hashes) happens after the merge per Rule 4
 
 | Created | Task | Type | Subtasks | Time Spent |
 |---------|------|------|----------|------------|
+| 17-12-2026 16:46:57 | [T6: Vendor-skills installer should sync, not re-install](#task-t6-vendor-skills-installer-should-sync-not-re-install) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 7/7 | 0h 25m |
+| 17-12-2026 16:28:22 | [T5: Linux `.sh` scripts break when CDPATH is set](#task-t5-linux-sh-scripts-break-when-cdpath-is-set) | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 5/5 | 0h 5m |
 | 17-12-2026 12:08:06 | [T4: `install-vendor-skills.bat` rejects every entry](#task-t4-install-vendor-skillsbat-rejects-every-entry) | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 6/6 | 1h 5m |
 | 15-12-2026 10:06:29 | [T3: Per-user vendored skills installer](#task-t3-per-user-vendored-skills-installer) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 7/7 | 2h 0m |
 | 12-12-2026 20:16:24 | [T2: .bat creates `*.mdph` junk folders](#task-t2-bat-creates-mdph-junk-folders) | <span style="background-color:#9e6a03;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">fix</span> | 5/5 | 0h 25m |
+| 11-12-2026 12:56:00 | [T1: install/backup scripts + rules_manager skill](#task-t1-installbackup-scripts--rules_manager-skill) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 10/11 | 3h 20m |
 
 ---
 
@@ -625,11 +628,6 @@ user's rules and skills. Linux verification green (9 files installed, both round
 every link branch, dry-run pure, guards firing) and the live install is current — Cline reaches the
 rules through `~/.cline/rules -> ~/.agents/rules`. Open: subtask 11 (real Windows run) and the
 pending confirmations above.
-
----
-
-## Completed Tasks
-
 | Created | Task | Type | Subtasks | Time Spent |
 |---------|------|------|----------|------------|
 | 11-12-2026 12:56:00 | [T1: install/backup scripts + rules_manager skill](#task-t1-installbackup-scripts--rules_manager-skill) | <span style="background-color:#22863a;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">feat</span> | 10/11 | 3h 20m |
