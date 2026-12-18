@@ -3,17 +3,17 @@ name: hector-ssh_scp
 description: >-
   Remote-command efficiency: open ONE SSH ControlMaster connection per host at
   task start and reuse it for every ssh/scp call (~20x faster than a fresh
-  handshake through jump servers), with keepalives, a session-temp socket path,
-  re-establish-on-death, and cleanup at task end. Windows OpenSSH has no
-  multiplexing — use WSL ssh or batch commands instead.
+  handshake), with keepalives, a session-temp socket path, re-establish-on-death,
+  and cleanup at task end. Windows OpenSSH has no multiplexing — use WSL ssh or
+  batch commands instead.
 ---
 
 # SSH/SCP session reuse — MANDATORY
 
-Every `ssh`/`scp` through a jump host or slow link pays full TCP + auth +
-handshake per call (measured: ~2.2 s fresh vs ~0.1 s multiplexed, ~20x).
-When a task needs **2 or more** remote commands to the same host, reuse one
-connection.
+Every fresh `ssh`/`scp` pays full TCP + auth + key-exchange handshake per call
+(measured: ~2.2 s fresh vs ~0.1 s multiplexed, ~20x). Multiplexing removes
+that handshake, so every connection benefits. When a task needs **2 or more**
+remote commands to the same host, reuse one connection.
 
 ## 1. Open the master once, at task start
 
