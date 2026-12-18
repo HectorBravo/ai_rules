@@ -28,7 +28,7 @@ ssh -N -f -o ControlMaster=yes -o ControlPath="$CM" -o ControlPersist=8h \
 
 Socket path lives in the session temp folder (never in the repo — see core
 rules on temp files). `ControlPersist=8h` keeps it alive after the opener
-exits; keepalives stop the jump host killing an idle channel.
+exits; keepalives stop an idle channel being dropped by the server or network.
 
 ## 2. Reuse for every call
 
