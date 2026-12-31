@@ -60,16 +60,75 @@ forbidden — see core rules).
 
 ## Windows
 
-Windows OpenSSH has **no ControlMaster/ControlPath support**. Options, in
-preference order:
+Windows OpenSSH (`OpenSSH_for_Windows`) has **no ControlMaster/ControlPath
+support** — multiplexing is impossible with it. Detect WSL first
+(`wsl.exe -l -v` / `wsl.exe which ssh`), then:
 
-1. Run ssh/scp from WSL and apply steps 1–4 there.
-2. Without WSL: minimize calls — batch every remote command into ONE
-   `ssh <host> '<cmd1>; <cmd2>; ...'` invocation, and push/pull files in as
-   few `scp` transfers as possible. State the limitation in the final report.
+### Windows WITH WSL — full multiplexing (preferred, ~20x speedup)
+
+WSL's `/usr/bin/ssh` is real OpenSSH; run steps 1–4 inside WSL. Do NOT build
+the ssh commands inline through PowerShell (see os_host rule: script files
+only). Recipe, validated in practice:
+
+1. **Stage auth material in WSL** (once per host): `~/.ssh/known_hosts_<host>`
+   (via `ssh-keyscan -p <port> <host>`), and if password auth: a `~/.ssh/askpass.sh`
+   (`#!/bin/bash` + `echo '<password>'`, `chmod 700`). Never echo the password
+   into the chat/logs.
+
+2. **Open the master** — author `open_master.sh` on the Windows side, strip CRLF
+   (os_host rule), copy to WSL (`/mnt/c/...` → `/home/<user>/`), run with
+   `wsl.exe -e bash -c "~/open_master.sh"`:
+   ```bash
+   CM=~/ssh-cm-<host>            # socket in WSL home; NOT in any repo
+   rm -f "$CM"
+   export SSH_ASKPASS=$HOME/.ssh/askpass.sh SSH_ASKPASS_REQUIRE=force DISPLAY=wsl:0
+   ssh -MNf -o ControlMaster=yes -o ControlPath="$CM" -o ControlPersist=8h \
+       -o ServerAliveInterval=15 -o ServerAliveCountMax=4 \
+       -o UserKnownHostsFile=$HOME/.ssh/known_hosts_<host> \
+       -o StrictHostKeyChecking=yes -p <port> <user>@<host>
+   ```
+   Verify: `wsl.exe -e bash -c "ls -la ~/ssh-cm-<host>"` must show a socket
+   (`srw-------`). Expect `MASTER_UP`.
+
+3. **Reuse** via a runner script (avoids re-quoting per call):
+   ```bash
+   # runner.sh — arg form: ~/runner.sh '<remote cmd>'
+   CM=~/ssh-cm-<host>
+   ssh -o ControlPath="$CM" <user>@<host> "$@"     # or: ... 'bash -s'  to pipe a script
+   ```
+   Invoke: `wsl.exe -e bash -c "~/runner.sh 'remote cmd'"` or
+   `wsl.exe -e bash -c "cat /mnt/c/.../script.sh | ~/runner.sh"`.
+   Measured: ~0.3 s/command vs ~2–3 s fresh (through a WAN tunnel).
+
+4. **Re-establish on death / teardown** — same as steps 3–4 above, run inside
+   WSL: re-open once, retry once; at task end
+   `wsl.exe -e bash -c "ssh -O exit -o ControlPath=~/ssh-cm-<host> <user>@<host>; rm -f ~/ssh-cm-<host>"`.
+
+Gotchas (all observed):
+- **Tilde expansion depends on how bash receives the path** (same mechanism as
+  the os_host rule): `wsl.exe -e bash ~/script.sh` passes `~` as a literal
+  filename operand → "No such file or directory"; `wsl.exe -e bash -c
+  "~/script.sh"` lets bash parse and expand it. **Always use the `bash -c`
+  form** (or absolute `/home/<user>/...` paths).
+- `$HOME` in WSL may leak a Windows path → use `~` / absolute `/home/<user>/`.
+- Host-key changes (IP reassigned to a different machine) → `ssh-keygen -R
+  '[<host>]:<port>'` in WSL, re-keyscan; a stale key = hard failure, not a prompt.
+- Password auth from a script: `SSH_ASKPASS_REQUIRE=force` + `DISPLAY` set, or
+  ssh refuses the askpass helper.
+
+### Windows WITHOUT WSL — no multiplexing possible
+
+Accept the per-call handshake; compensate by **minimizing calls**:
+- Batch every remote command into ONE `ssh <host> '<cmd1>; <cmd2>; ...'`.
+- Push/pull files in as few `scp` transfers as possible.
+- A persistent interactive session (`ssh` then reuse the shell) is not available
+  through non-interactive tool calls — do not attempt it.
+- State the limitation in the final report.
 
 ## Forbidden
 
 - Per-command fresh connections when a master already exists for that host.
 - Sockets in the project/repo directory.
 - `pkill`/`taskkill` on ssh processes to "clean up".
+- Building nested-quote ssh commands inline through `wsl.exe -e bash -c "..."`
+  (use script files — see os_host rule).
