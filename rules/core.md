@@ -94,6 +94,37 @@ paths, secrets. Anonymize as far as the rule stays actionable.
   (identical output, same size, no CPU). One new line every 30 s is working,
   not stalled.
 
+## Read every command's output before the next action — MANDATORY
+
+Every tool call returns output (stdout, stderr, exit code, file content). **Read it fully
+before composing the next call.** Do not fire a follow-up command, write a fix script, or
+declare success until you have parsed what the previous call actually returned.
+
+- **Parse, don't skim.** Extract the concrete facts: the error string, the exit code, the
+  count, the path, the state. Those facts decide the next step. Re-reading the same output
+  and guessing a different cause is not "reading" — it is ignoring.
+- **An error is information, not noise.** A `usage:`, `command not found`, `No such file`,
+  non-zero exit, or empty result each tells you *what is wrong* (bad args, missing binary,
+  wrong path, wrong host/namespace). State in one sentence what the error means before
+  acting on it.
+- **Never repeat a call that already failed** without changing something the output tells
+  you to change. Same command + same input + same error = you did not read it (feeds the
+  anti-loop rule of three below).
+- **Verify the fix against the output, not against intent.** After a corrective command,
+  read its result and confirm the specific fact you were fixing actually changed (the count
+  went 0→848, the file now exists, the service is `active`). "I wrote a fix" is not
+  verification; "the output shows the fix worked" is.
+- **Distinguish layers.** When a command runs through wrappers (shell → ssh → container →
+  sudo), a failure can come from any layer. Read the *outermost* error first (it names the
+  layer: `sudo:` = sudo got bad args; `bash: line 1:` = remote shell parse; `pct:` = inside
+  container). Fix the layer the error names, not the one you assume.
+
+```text
+# wrong:  see "usage: sudo" → retry the same quoted command 3× → give up
+# right:  see "usage: sudo" → sudo received a mangled arg → the nested quotes broke it
+#         → drop the quotes / move to a script file → confirm uid=0(root) in the output
+```
+
 ## Batch sequential commands — MANDATORY
 
 When several **sequential, non-interactive** commands must run in one shell and
