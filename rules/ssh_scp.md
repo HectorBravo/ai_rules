@@ -125,6 +125,39 @@ Accept the per-call handshake; compensate by **minimizing calls**:
   through non-interactive tool calls — do not attempt it.
 - State the limitation in the final report.
 
+#### Password auth without WSL (validated in practice)
+
+Windows OpenSSH `ssh.exe`/`scp.exe` + askpass — works headless, no pageant needed:
+
+```powershell
+# askpass.cmd — author via ARRAY values, never inline `r`n (Set-Content writes
+# backticks literally and ssh then echoes garbage → "Permission denied"):
+Set-Content -Encoding ASCII askpass.cmd -Value '@echo off','echo <password>'
+$env:SSH_ASKPASS='<abs path>\askpass.cmd'; $env:SSH_ASKPASS_REQUIRE='force'; $env:DISPLAY='dummy'
+ssh -o PreferredAuthentications=password,keyboard-interactive <user>@<host> '<cmd>'
+scp <local> <user>@<host>:<remote>    # same env vars apply
+```
+
+- First contact: `-o StrictHostKeyChecking=accept-new` once, or pre-seed
+  `known_hosts` (`ssh-keyscan` may fail against some servers — fall back to the
+  fingerprint from a previous trusted connection + plink `-hostkey`).
+- Delete the askpass.cmd + any token files at task end (secrets rule).
+- Prefer ssh over WinRM for these hosts: WinRM/5985 is typically firewalled and
+  costs several dead calls to discover.
+
+#### Remote Windows (cmd default shell) — script-file pattern (strongest quoting)
+
+ssh → cmd.exe → powershell is 3 quoting layers; inline nesting corrupts `$var`,
+quotes, `$null` unpredictably. **Never inline complex remote PowerShell.** Instead:
+
+1. Author the `.ps1` locally (`Set-Content -Encoding ASCII`).
+2. `scp` it to the remote (`C:/temp/x.ps1` — **forward slashes** survive cmd).
+3. Execute: `ssh <host> "powershell -NoProfile -ExecutionPolicy Bypass -File C:/temp/x.ps1"`.
+4. Delete the remote script (+ secrets) at task end.
+
+This is the os_host "script files" rule applied to remote Windows; every inline
+attempt failed in practice, every script-file attempt worked.
+
 ## Forbidden
 
 - Per-command fresh connections when a master already exists for that host.

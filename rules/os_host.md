@@ -50,6 +50,13 @@ re-interprets `$ " ( ) |`. Two failure modes, both seen in practice:
    FILE** — author it on the Windows side (editor tool), then execute the file.
    Never assemble nested quotes inline across layers.
 
+1b. **Remote Windows targets: ssh → cmd.exe → powershell is 3 layers.** Inline
+    remote PowerShell corrupts `$var`/quotes/`$null` per layer. **Rule: author a
+    `.ps1` locally, `scp` it to `C:/temp/x.ps1` (forward slashes), run
+    `ssh <host> "powershell -NoProfile -ExecutionPolicy Bypass -File C:/temp/x.ps1"`,
+    delete after.** Never inline nested quotes for remote Windows commands.
+    (Full recipe: hector-ssh_scp rule, "Remote Windows" section.)
+
 2. **Windows-authored scripts carry CRLF.** bash chokes on `\r`
    (`set: pipefail` errors, `head: invalid trailing option -- \r`, last-line
    breakage). **Rule: before piping/executing a Windows-authored script in bash
